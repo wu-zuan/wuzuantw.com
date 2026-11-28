@@ -1,4 +1,4 @@
-import { createBirthdayInk } from './birthday-ink.mjs?v=1';
+import { createBirthdayInk } from './birthday-ink.mjs';
 
 const DAY = 86400000;
 const TAIPEI_OFFSET = 8 * 60 * 60 * 1000;
