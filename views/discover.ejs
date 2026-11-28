@@ -142,9 +142,12 @@
         <div class="container">
             <div class="footer-meta">
                 <p class="copyright">&copy; <script>document.write(new Date().getFullYear())</script> Wuzuan. All rights reserved.</p>
-                <p class="last-updated" data-update-mode="<%= updateTime.mode %>" title="<%= updateTime.source %>">
+                <% const times = typeof updateTimes !== 'undefined' ? updateTimes : { home: updateTime, singers: updateTime, wishlist: updateTime }; %>
+                <p class="last-updated" data-update-mode="<%= times.home.mode %>">
                     <span>最後更新</span>
-                    <time datetime="<%= updateTime.iso %>"><%= updateTime.display %></time>
+                    <% ['home', 'singers', 'wishlist'].forEach(view => { %>
+                    <time data-view-name="<%= view %>" datetime="<%= times[view].iso %>" title="<%= times[view].source %>"><%= times[view].display %></time>
+                    <% }) %>
                 </p>
             </div>
         </div>

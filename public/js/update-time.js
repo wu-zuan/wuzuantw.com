@@ -1,8 +1,8 @@
 document.addEventListener('DOMContentLoaded', () => {
     const updateTime = document.querySelector('.last-updated[data-update-mode="live"]');
-    const time = updateTime?.querySelector('time');
+    const times = updateTime ? updateTime.querySelectorAll('time') : [];
 
-    if (!time) return;
+    if (!times.length) return;
 
     const formatLocalTime = (date) => {
         const pad = value => String(value).padStart(2, '0');
@@ -20,8 +20,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const tick = () => {
         const now = new Date();
-        time.dateTime = now.toISOString();
-        time.textContent = formatLocalTime(now);
+        times.forEach(time => {
+            time.dateTime = now.toISOString();
+            time.textContent = formatLocalTime(now);
+        });
     };
 
     tick();

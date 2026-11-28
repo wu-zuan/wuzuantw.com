@@ -76,7 +76,14 @@ const pages = {
     discover: {
         view: 'discover',
         outputs: ['discover/index.html'],
-        deps: ['views/discover.ejs', 'data', 'public/images/singers', 'public/images/wishlist', ...sharedViewDeps]
+        // The page has three views (menu / singers / wishlist) that each show their own
+        // "last updated". Inner views only react to their own content; the menu also
+        // follows the inner views, but never the other way round.
+        scopes: {
+            home: ['views/discover.ejs', ...sharedViewDeps],
+            singers: ['data/singers.json', 'public/images/singers'],
+            wishlist: ['data/wishlist.json', 'public/images/wishlist']
+        }
     },
     pterodactyl: {
         view: 'project-pterodactyl',
@@ -85,20 +92,37 @@ const pages = {
     }
 };
 
-function pageUpdateTime(page, isCloudflareBuild, builtAt) {
-    // Local builds stay live so `wrangler dev` behaves like the Express dev server.
-    if (!isCloudflareBuild) {
-        return { mode: 'live', iso: '', display: '正在同步本機時間…', source: '本機即時' };
-    }
+const LIVE_TIME = { mode: 'live', iso: '', display: '正在同步本機時間…', source: '本機即時' };
 
-    let date = lastCommitDate(page.deps);
+function describeTime(date, label, builtAt) {
     let source = '此頁面最近一次修改';
     if (!date) {
-        console.warn(`No git history for ${page.view}; falling back to build time.`);
+        console.warn(`No git history for ${label}; falling back to build time.`);
         date = builtAt;
         source = 'Cloudflare 建置時間';
     }
     return { mode: 'build', iso: date.toISOString(), display: formatTaipeiTime(date), source };
+}
+
+function pageUpdateTime(page, isCloudflareBuild, builtAt) {
+    // Local builds stay live so `wrangler dev` behaves like the Express dev server.
+    if (!isCloudflareBuild) return LIVE_TIME;
+    return describeTime(lastCommitDate(page.deps), page.view, builtAt);
+}
+
+function scopedUpdateTimes(page, isCloudflareBuild, builtAt) {
+    if (!isCloudflareBuild) return { home: LIVE_TIME, singers: LIVE_TIME, wishlist: LIVE_TIME };
+
+    const own = lastCommitDate(page.scopes.home);
+    const singers = lastCommitDate(page.scopes.singers);
+    const wishlist = lastCommitDate(page.scopes.wishlist);
+    const known = [own, singers, wishlist].filter(Boolean);
+    const newest = known.length ? new Date(Math.max(...known)) : null;
+    return {
+        home: describeTime(newest, `${page.view} (menu)`, builtAt),
+        singers: describeTime(singers, `${page.view} (singers)`, builtAt),
+        wishlist: describeTime(wishlist, `${page.view} (wishlist)`, builtAt)
+    };
 }
 
 async function renderPage(view, templateData) {
@@ -119,7 +143,11 @@ async function main() {
     const builtAt = new Date();
     const isCloudflareBuild = process.env.CF_PAGES === '1' || process.env.WORKERS_CI === '1';
     if (isCloudflareBuild) ensureFullHistory();
-    const timeFor = page => ({ updateTime: pageUpdateTime(page, isCloudflareBuild, builtAt) });
+    const timeFor = page => {
+        if (!page.scopes) return { updateTime: pageUpdateTime(page, isCloudflareBuild, builtAt) };
+        const updateTimes = scopedUpdateTimes(page, isCloudflareBuild, builtAt);
+        return { updateTime: updateTimes.home, updateTimes };
+    };
 
     if (fs.existsSync(distDir)) {
         console.log('Cleaning existing dist directory...');
