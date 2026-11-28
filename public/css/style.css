@@ -390,6 +390,8 @@ html[data-view="wishlist"] [data-view-name="wishlist"] { display: block; }
 .discover-choice:hover { border-color: var(--primary-color); background: rgba(0,242,255,.025); transform: translateY(-3px) rotate(-.4deg); }
 .discover-choice small { color: var(--primary-color); font-size: .9rem; letter-spacing: .08em; }
 .discover-choice strong { font-size: 1.65rem; line-height: 1.5; }
+.discover-choice em { margin-top: 10px; color: var(--text-muted); font-size: .98rem; line-height: 1.6; }
+.discover-count { margin-top: 16px; padding-top: 12px; border-top: 1px dashed rgba(255,255,255,.14); color: var(--primary-color); font-size: .88rem; letter-spacing: .06em; }
 .discover-choice b { position: absolute; top: 20px; right: 20px; color: var(--primary-color); }
 .discover-page .section.discover-sub { padding-top: 104px; }
 .discover-back { margin-bottom: 22px; }

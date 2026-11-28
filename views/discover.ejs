@@ -58,11 +58,15 @@
                 <a href="#singers" class="discover-choice" data-aos="zoom-in">
                     <small>On repeat</small>
                     <strong>喜歡的歌手</strong>
+                    <em>常常單曲循環的歌手們</em>
+                    <span class="discover-count">目前收了 <%= singers.length %> 位</span>
                     <b><%- include('partials/icon', { name: 'arrow-up-right' }) %></b>
                 </a>
                 <a href="#wishlist" class="discover-choice" data-aos="zoom-in">
                     <small>Someday</small>
                     <strong>願望清單</strong>
+                    <em>想入手的東西，還有想要的原因</em>
+                    <span class="discover-count">目前記了 <%= wishlist.length %> 項</span>
                     <b><%- include('partials/icon', { name: 'arrow-up-right' }) %></b>
                 </a>
             </div>
