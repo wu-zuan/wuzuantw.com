@@ -1,6 +1,9 @@
 const fs = require('fs');
 const path = require('path');
 const ejs = require('ejs');
+const { execFileSync } = require('child_process');
+const { loadDiscoverData } = require('./lib/site-data');
+const { buildInkFonts, collectScriptText } = require('./lib/fonts');
 
 const viewsDir = path.join(__dirname, 'views');
 const publicDir = path.join(__dirname, 'public');
@@ -38,20 +41,74 @@ function formatTaipeiTime(date) {
     return `${value.year}/${value.month}/${value.day} ${value.hour}:${value.minute}:${value.second}`;
 }
 
-async function compileEjs(srcViewName, destRelativePath, templateData) {
-    const srcPath = path.join(viewsDir, `${srcViewName}.ejs`);
-    const destPath = path.join(distDir, destRelativePath);
+function git(...args) {
+    return execFileSync('git', args, { cwd: __dirname, encoding: 'utf-8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
+}
 
-    fs.mkdirSync(path.dirname(destPath), { recursive: true });
-
-    console.log(`Compiling ${srcViewName}.ejs -> ${destRelativePath}...`);
+// Cloudflare may clone with a shallow history, which would make every file
+// look like it was last touched by the newest commit.
+function ensureFullHistory() {
     try {
-        const html = await ejs.renderFile(srcPath, templateData);
-        fs.writeFileSync(destPath, html, 'utf-8');
+        if (git('rev-parse', '--is-shallow-repository') === 'true') {
+            console.log('Shallow clone detected, fetching full git history...');
+            git('fetch', '--unshallow', '--quiet');
+        }
     } catch (err) {
-        console.error(`Error compiling ${srcViewName}.ejs:`, err);
-        process.exit(1);
+        console.warn('Could not fetch full git history:', err.message);
     }
+}
+
+// Date of the newest commit that touched any of the given paths, or null.
+function lastCommitDate(paths) {
+    try {
+        const iso = git('log', '-1', '--format=%cI', '--', ...paths);
+        return iso ? new Date(iso) : null;
+    } catch (err) {
+        return null;
+    }
+}
+
+// Files that make up each page. Shared CSS/JS is left out on purpose, so a
+// site-wide tweak does not bump every page's "last updated".
+const sharedViewDeps = ['views/partials'];
+const pages = {
+    index: { view: 'index', outputs: ['index.html'], deps: ['views/index.ejs', ...sharedViewDeps] },
+    discover: {
+        view: 'discover',
+        outputs: ['discover/index.html'],
+        deps: ['views/discover.ejs', 'data', 'public/images/singers', 'public/images/wishlist', ...sharedViewDeps]
+    },
+    pterodactyl: {
+        view: 'project-pterodactyl',
+        outputs: ['project-pterodactyl.html', 'project/pterodactyl-bot/index.html'],
+        deps: ['views/project-pterodactyl.ejs', ...sharedViewDeps]
+    }
+};
+
+function pageUpdateTime(page, isCloudflareBuild, builtAt) {
+    // Local builds stay live so `wrangler dev` behaves like the Express dev server.
+    if (!isCloudflareBuild) {
+        return { mode: 'live', iso: '', display: '正在同步本機時間…', source: '本機即時' };
+    }
+
+    let date = lastCommitDate(page.deps);
+    let source = '此頁面最近一次修改';
+    if (!date) {
+        console.warn(`No git history for ${page.view}; falling back to build time.`);
+        date = builtAt;
+        source = 'Cloudflare 建置時間';
+    }
+    return { mode: 'build', iso: date.toISOString(), display: formatTaipeiTime(date), source };
+}
+
+async function renderPage(view, templateData) {
+    return ejs.renderFile(path.join(viewsDir, `${view}.ejs`), templateData);
+}
+
+function writePage(destRelativePath, html) {
+    const destPath = path.join(distDir, destRelativePath);
+    fs.mkdirSync(path.dirname(destPath), { recursive: true });
+    fs.writeFileSync(destPath, html, 'utf-8');
 }
 
 async function main() {
@@ -61,14 +118,8 @@ async function main() {
     // builds stay live so `wrangler dev` behaves like the Express dev server.
     const builtAt = new Date();
     const isCloudflareBuild = process.env.CF_PAGES === '1' || process.env.WORKERS_CI === '1';
-    const templateData = {
-        updateTime: {
-            mode: isCloudflareBuild ? 'build' : 'live',
-            iso: isCloudflareBuild ? builtAt.toISOString() : '',
-            display: isCloudflareBuild ? formatTaipeiTime(builtAt) : '正在同步本機時間…',
-            source: isCloudflareBuild ? 'Cloudflare Pages 建置' : '本機即時'
-        }
-    };
+    if (isCloudflareBuild) ensureFullHistory();
+    const timeFor = page => ({ updateTime: pageUpdateTime(page, isCloudflareBuild, builtAt) });
 
     if (fs.existsSync(distDir)) {
         console.log('Cleaning existing dist directory...');
@@ -81,11 +132,34 @@ async function main() {
         copyDir(publicDir, distDir);
     }
 
-    await compileEjs('index', 'index.html', templateData);
+    const discoverData = loadDiscoverData();
+    const jobs = Object.values(pages).map(page => ({
+        page,
+        data: { ...timeFor(page), ...(page.view === 'discover' ? discoverData : {}) }
+    }));
 
-    await compileEjs('project-pterodactyl', 'project-pterodactyl.html', templateData);
+    try {
+        // Pass 1: render everything to learn which characters the site uses.
+        let siteText = collectScriptText();
+        for (const { page, data } of jobs) {
+            siteText += '\n' + await renderPage(page.view, { ...data, fonts: { preload: [] } });
+        }
 
-    await compileEjs('project-pterodactyl', 'project/pterodactyl-bot/index.html', templateData);
+        // Cut the full Wuzuan Ink fonts down to exactly those characters.
+        const fonts = await buildInkFonts(siteText, distDir);
+
+        // Pass 2: render again, now that the hashed font URLs are known.
+        for (const { page, data } of jobs) {
+            const html = await renderPage(page.view, { ...data, fonts });
+            for (const output of page.outputs) {
+                console.log(`Compiling ${page.view}.ejs -> ${output}...`);
+                writePage(output, html);
+            }
+        }
+    } catch (err) {
+        console.error('Build failed:', err);
+        process.exit(1);
+    }
 
     console.log('Build completed successfully!');
 }

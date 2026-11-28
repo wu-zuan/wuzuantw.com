@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>深入了解｜吳鑽 Wuzuan</title>
+    <meta name="description" content="吳鑽（Wuzuan）喜歡的歌手與願望清單。">
+    <link rel="icon" type="image/png" href="/images/favicon.png">
+    <link rel="shortcut icon" href="/images/favicon.png" type="image/png">
+    <meta property="og:title" content="深入了解｜吳鑽 Wuzuan">
+    <meta property="og:description" content="喜歡的歌手與願望清單。">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://wuzuantw.com/discover">
+    <meta property="og:image" content="https://wuzuantw.com/images/wuzuan.png">
+    <%- include('partials/ink-font-links') %>
+    <link rel="stylesheet" href="/css/style.css">
+    <script>
+    // /discover 先顯示選單，#singers / #wishlist 才顯示對應內容。沒有 JS 時全部都會顯示。
+    (function () {
+        var root = document.documentElement;
+        function sync() {
+            var hash = location.hash.slice(1);
+            root.dataset.view = hash === 'singers' || hash === 'wishlist' ? hash : 'home';
+        }
+        sync();
+        window.addEventListener('hashchange', function () { sync(); window.scrollTo(0, 0); });
+    })();
+    </script>
+</head>
+
+<body class="discover-page">
+    <div class="background-animation"></div>
+
+    <nav class="navbar project-navbar">
+        <div class="container">
+            <a href="/" class="logo" aria-label="Wuzuan 首頁"><img class="brand-wordmark" src="/images/identity/wuzuan-wordmark.svg" alt="Wuzuan" width="126" height="42"><img class="brand-spark" src="/images/identity/spark.svg" alt="" width="21" height="21"></a>
+            <ul class="nav-links">
+                <li><a href="/">首頁</a></li>
+                <li><a href="#singers">歌手</a></li>
+                <li><a href="#wishlist">願望</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <main>
+    <header class="project-hero discover-hero" data-view-name="home">
+        <div class="container">
+            <a href="/" class="back-link"><%- include('partials/icon', { name: 'arrow-left' }) %> 返回首頁</a>
+            <h1>深入了解</h1>
+            <p class="discover-lead">除了寫程式之外，我還喜歡這些。</p>
+        </div>
+    </header>
+
+    <section class="section" data-view-name="home">
+        <div class="container">
+            <div class="discover-choose">
+                <a href="#singers" class="discover-choice" data-aos="zoom-in">
+                    <small>On repeat</small>
+                    <strong>喜歡的歌手</strong>
+                    <b><%- include('partials/icon', { name: 'arrow-up-right' }) %></b>
+                </a>
+                <a href="#wishlist" class="discover-choice" data-aos="zoom-in">
+                    <small>Someday</small>
+                    <strong>願望清單</strong>
+                    <b><%- include('partials/icon', { name: 'arrow-up-right' }) %></b>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <section id="singers" class="section discover-sub" data-view-name="singers">
+        <div class="container">
+            <a href="#" class="back-link discover-back"><%- include('partials/icon', { name: 'arrow-left' }) %> 返回</a>
+            <h2 class="section-title" data-aos="fade-up"><span class="section-note" aria-hidden="true">On repeat</span>喜歡的歌手</h2>
+            <div class="singers-grid">
+                <% singers.forEach(singer => { %>
+                <% const tag = singer.link ? 'a' : 'div'; %>
+                <<%= tag %> class="singer-card" data-aos="zoom-in"<% if (singer.link) { %> href="<%= singer.link %>" target="_blank" rel="noopener noreferrer"<% } %>>
+                    <div class="singer-photo<%= singer.image ? '' : ' is-placeholder' %>">
+                        <% if (singer.image) { %>
+                        <img src="<%= singer.image %>" alt="<%= singer.name %>" loading="lazy" decoding="async">
+                        <% } else { %>
+                        <span aria-hidden="true"><%= Array.from(singer.name)[0] %></span>
+                        <% } %>
+                    </div>
+                    <div class="singer-info">
+                        <span class="singer-name"><%= singer.name %></span>
+                        <% if (singer.en) { %><span class="singer-en"><%= singer.en %></span><% } %>
+                        <% if (singer.note) { %><span class="singer-note"><%= singer.note %></span><% } %>
+                    </div>
+                </<%= tag %>>
+                <% }) %>
+                <div class="singer-card is-more" data-aos="zoom-in">
+                    <span class="more-title">未完待續</span>
+                    <span class="more-sub">to be continued</span>
+                </div>
+            </div>
+            <p class="discover-credit">歌手照片來自 Wikimedia Commons（CC 授權）與 Apple Music</p>
+        </div>
+    </section>
+
+    <section id="wishlist" class="section discover-sub" data-view-name="wishlist">
+        <div class="container">
+            <a href="#" class="back-link discover-back"><%- include('partials/icon', { name: 'arrow-left' }) %> 返回</a>
+            <h2 class="section-title" data-aos="fade-up"><span class="section-note" aria-hidden="true">Someday</span>願望清單</h2>
+            <div class="wish-grid">
+                <% wishlist.forEach(item => { %>
+                <% const tag = item.url ? 'a' : 'div'; %>
+                <<%= tag %> class="wish-card<%= item.bought ? ' is-bought' : '' %>" data-aos="zoom-in"<% if (item.url) { %> href="<%= item.url %>" target="_blank" rel="noopener noreferrer"<% } %>>
+                    <div class="wish-photo<%= item.image ? '' : ' is-placeholder' %>">
+                        <% if (item.image) { %>
+                        <img src="<%= item.image %>" alt="<%= item.name %>" loading="lazy" decoding="async">
+                        <% } else { %>
+                        <span aria-hidden="true"><%= Array.from(item.name)[0] %></span>
+                        <% } %>
+                        <% if (item.bought) { %><span class="wish-badge">已入手</span><% } %>
+                    </div>
+                    <div class="wish-info">
+                        <span class="wish-name"><%= item.name %></span>
+                        <% if (item.price) { %><span class="wish-price"><%= item.price %></span><% } %>
+                        <% if (item.reason) { %><span class="wish-reason"><b>原因</b><%= item.reason %></span><% } %>
+                        <% if (item.note) { %><span class="wish-note"><%= item.note %></span><% } %>
+                        <% if (item.url) { %><span class="wish-link">查看商品 <%- include('partials/icon', { name: 'arrow-up-right' }) %></span><% } %>
+                    </div>
+                </<%= tag %>>
+                <% }) %>
+                <div class="wish-card is-more" data-aos="zoom-in">
+                    <span class="more-title">未完待續</span>
+                    <span class="more-sub">to be continued</span>
+                </div>
+            </div>
+        </div>
+    </section>
+    </main>
+
+    <footer class="footer discover-footer">
+        <div class="container">
+            <div class="footer-meta">
+                <p class="copyright">&copy; <script>document.write(new Date().getFullYear())</script> Wuzuan. All rights reserved.</p>
+                <p class="last-updated" data-update-mode="<%= updateTime.mode %>" title="<%= updateTime.source %>">
+                    <span>最後更新</span>
+                    <time datetime="<%= updateTime.iso %>"><%= updateTime.display %></time>
+                </p>
+            </div>
+        </div>
+    </footer>
+
+    <script defer src="/js/reveal.js"></script>
+    <script defer src="/js/update-time.js"></script>
+</body>
+
+</html>

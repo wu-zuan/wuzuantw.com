@@ -7,18 +7,16 @@
     <title>吳鑽 Wuzuan｜個人網站</title>
     <meta name="description" content="吳鑽（Wuzuan）的開發者作品集：網路監測、桌面工具、Discord 整合、NFC 與開源專案。">
     <meta name="keywords" content="吳鑽, Wuzuan, GBPing, 鑽石託管, 鑽石託管創始人, 鑽石託管開發者, 全球網路監控, Discord Bot">
-    <link rel="icon" type="image/png" href="/images/favicon.png?v=2">
-    <link rel="shortcut icon" href="/images/favicon.png?v=2" type="image/png">
+    <link rel="icon" type="image/png" href="/images/favicon.png">
+    <link rel="shortcut icon" href="/images/favicon.png" type="image/png">
     <meta property="og:title" content="吳鑽 Wuzuan｜個人網站">
     <meta property="og:description" content="網路監測、桌面工具、Discord 整合、NFC 與開源專案。">
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://wuzuantw.com">
     <meta property="og:image" content="https://wuzuantw.com/images/wuzuan.png">
     <meta property="og:image:alt" content="吳鑽 (Wuzuan) 的個人網站">
-    <link rel="stylesheet" href="/css/ink-fonts-core.css?v=2">
-    <link rel="stylesheet" href="/css/style.css?v=27">
-    <link rel="preload" href="/fonts/ink/wuzuan-ink-400-core-v2.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="preload" href="/fonts/ink/wuzuan-ink-700-core-v2.woff2" as="font" type="font/woff2" crossorigin>
+    <%- include('partials/ink-font-links') %>
+    <link rel="stylesheet" href="/css/style.css">
     <script type="application/ld+json">
     {
       "@context": "https://schema.org",
@@ -47,7 +45,7 @@
 
     <nav class="navbar">
         <div class="container">
-            <a href="/" class="logo" aria-label="Wuzuan 首頁"><img class="brand-wordmark" src="/images/identity/wuzuan-wordmark.svg?v=3" alt="Wuzuan" width="126" height="42" fetchpriority="high"><img class="brand-spark" src="/images/identity/spark.svg?v=2" alt="" width="21" height="21"></a>
+            <a href="/" class="logo" aria-label="Wuzuan 首頁"><img class="brand-wordmark" src="/images/identity/wuzuan-wordmark.svg" alt="Wuzuan" width="126" height="42" fetchpriority="high"><img class="brand-spark" src="/images/identity/spark.svg" alt="" width="21" height="21"></a>
             <ul class="nav-links" id="main-navigation">
                 <li><a href="#about">關於</a></li>
                 <li><a href="#skills">技能</a></li>
@@ -55,6 +53,7 @@
                 <li><a href="#team">團隊</a></li>
                 <li><a href="#events">活動</a></li>
                 <li><a href="#friends">朋友</a></li>
+                <li><a href="/discover">深入了解</a></li>
                 <li><a href="#contact">聯絡</a></li>
             </ul>
 
@@ -71,7 +70,7 @@
         <div class="container hero-content">
             <div class="hero-text">
                 <span class="greeting">Hello, I'm</span>
-                <h1><span class="sr-only">吳鑽 (Wuzuan)</span><img class="name-lettering" src="/images/identity/wuzuan-name.svg" alt="" width="252" height="130"><span class="hero-signature"><img class="hero-wordmark" src="/images/identity/wuzuan-wordmark.svg?v=3" alt="" width="345" height="106" fetchpriority="high"></span></h1>
+                <h1><span class="sr-only">吳鑽 (Wuzuan)</span><img class="name-lettering" src="/images/identity/wuzuan-name.svg" alt="" width="252" height="130"><span class="hero-signature"><img class="hero-wordmark" src="/images/identity/wuzuan-wordmark.svg" alt="" width="345" height="106" fetchpriority="high"></span></h1>
                 <p class="subtitle">
                     <span class="highlight">2011</span> 年生 •
                     <span class="highlight">金牛座</span> •
@@ -112,7 +111,7 @@
                     <div class="laptop">
                         <div class="laptop-lid">
                             <div class="laptop-screen">
-                                <video data-src="/images/other/btop.mp4?v=2" poster="/images/other/btop-poster.webp" preload="none" loop muted playsinline class="btop-gif" data-defer-video
+                                <video data-src="/images/other/btop.mp4" poster="/images/other/btop-poster.webp" preload="none" loop muted playsinline class="btop-gif" data-defer-video
                                     draggable="false"></video>
                             </div>
                         </div>
@@ -338,7 +337,7 @@
                     data-aos="zoom-in">
                     <div class="event-logo">
                         <video loop muted playsinline preload="none" poster="/images/events/2026/Computex-poster.webp"
-                            data-src="/images/events/2026/Computex.mp4?v=2" data-play-on-hover
+                            data-src="/images/events/2026/Computex.mp4" data-play-on-hover
                             alt="Computex 2026">
                         </video>
                     </div>
@@ -500,6 +499,7 @@
                         <span class="friend-id">DuckDuckTW</span>
                         <span class="friend-name-zh">烤鴨</span>
                     </div>
+                </a>
                 <a href="https://asteroid.tw/" target="_blank" class="friend-card" data-aos="zoom-in">
                     <div class="friend-avatar">
                         <img src="/images/friends/Asteroid.webp" alt="Asteroid" loading="lazy" decoding="async">
@@ -584,10 +584,10 @@
         </div>
     </footer>
 
-    <script defer src="/js/reveal.js?v=1"></script>
-    <script defer src="/js/update-time.js?v=3"></script>
-    <script type="module" src="/js/birthday.mjs?v=3"></script>
-    <script defer src="/js/main.js?v=18"></script>
+    <script defer src="/js/reveal.js"></script>
+    <script defer src="/js/update-time.js"></script>
+    <script type="module" src="/js/birthday.mjs"></script>
+    <script defer src="/js/main.js"></script>
 </body>
 
 </html>

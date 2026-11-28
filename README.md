@@ -121,3 +121,8 @@ npx wrangler pages deploy dist
 
 ## Nginx 設定
 詳細的 Nginx 反向代理與 SSL 設定教學，請參考 [NGINX_SETUP.md](./NGINX_SETUP.md)。
+## 深入了解頁（歌手 / 願望清單）
+內容放在 `data/singers.json`、`data/wishlist.json`，圖片放 `public/images/singers/`、`public/images/wishlist/`，格式見 `data/README.md`。
+
+## 字體
+網站字體 Wuzuan Ink 不需要手動維護：`npm run build` 會掃描頁面實際用到的字，從 `font-build/` 的完整字體切出精簡版（檔名為內容雜湊）。只有改字形設計時才需要 `npm run fonts`。詳見 `public/fonts/README.md`。
