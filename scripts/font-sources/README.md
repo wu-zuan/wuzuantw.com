@@ -9,17 +9,16 @@ directory into this folder. URLs and SHA-256 hashes of the source versions
 used for this build are recorded in `public/fonts/ink/coverage.json`.
 The required upstream license is in `public/fonts/OFL.txt`.
 
-Regenerate after changing the outline design or expanding the core subset:
+Regenerate the complete fonts after changing the outline design:
 
 ```sh
 python -m pip install -r scripts/lettering-requirements.txt
 python scripts/build-ink-fonts.py
-npm run build
 ```
 
-The default command regenerates only the v2 site core subsets. Use
-`python scripts/build-ink-fonts.py --full` to regenerate the full v2 family,
-stylesheet, and coverage manifest when broader content requires it. The v1
-full family remains checked in. Both weights have identical character coverage.
+This writes `font-build/wuzuan-ink-400.woff2` and `wuzuan-ink-700.woff2` (all
+22,401 characters each) and the SVG lettering. They are checked in but not
+served: `npm run build` subsets them to the characters the site uses (see
+`lib/fonts.js`), so adding text never requires running this script.
 The font's outlines and generated SVG lettering are OFL; they are not
 original-from-scratch Chinese glyph designs.

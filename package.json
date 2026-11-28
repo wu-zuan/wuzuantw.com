@@ -7,13 +7,15 @@
     "start": "node server.js",
     "dev": "node --watch server.js",
     "build": "node build.js",
+    "fonts": "python scripts/build-ink-fonts.py",
     "test:birthday": "node --test tests/birthday.test.mjs",
     "deploy": "wrangler deploy",
     "preview": "wrangler dev"
   },
   "dependencies": {
     "ejs": "^3.1.9",
-    "express": "^4.18.2"
+    "express": "^4.18.2",
+    "subset-font": "^2.9.0"
   },
   "keywords": [
     "personal",

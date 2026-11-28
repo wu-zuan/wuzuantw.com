@@ -28,3 +28,6 @@ dist/
 .dev.vars*
 !.dev.vars.example
 !.env.example
+
+# Dev server font cache (generated)
+.cache/

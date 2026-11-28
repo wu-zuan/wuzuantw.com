@@ -20,12 +20,24 @@ the site's Traditional Chinese, English, numbers and punctuation, plus the
 upstream repertoire. It does not cover all of Unicode. System fallback remains
 available only for unsupported characters or when font files cannot load.
 
-Current pages load only the small v2 core subsets in `ink-fonts-core.css`; all
-text in the rendered pages is covered by them. The v1 complete family remains
-available in `ink-fonts.css` for future content that needs a broader repertoire.
-Each v1 weight has 22 extended subsets with disjoint Unicode ranges.
-The current site's full text is checked against the font repertoire during QA.
+## How the font reaches the browser
 
-`ink/coverage.json` records source URLs, SHA-256 hashes, character coverage and
-file sizes. See `scripts/font-sources/README.md` for reproducible generation.
-Generated fonts are checked in; ordinary builds do not require Python/network.
+The complete fonts (both weights, all 22,401 codepoints) live in `font-build/`
+and are **not** served. `npm run build` (see `lib/fonts.js`) renders every page,
+collects the characters actually used, and cuts the complete fonts down to just
+those characters. The result is written to `dist/fonts/ink/` with content-hash
+file names, plus a generated `dist/css/ink-fonts.css`. New text therefore needs
+no manual font step, and unchanged text keeps the same cached URL. The dev
+server (`server.js`) does the same at startup.
+
+Characters outside the 22,401 supported codepoints (for example emoji) fall back
+to the system font.
+
+`font-build/` only has to be regenerated when the outline design itself changes:
+
+```sh
+python -m pip install -r scripts/lettering-requirements.txt
+python scripts/build-ink-fonts.py   # or: npm run fonts
+```
+
+See `scripts/font-sources/README.md` for where the upstream TTFs come from.
