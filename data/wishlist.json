@@ -1,0 +1,30 @@
+{
+  "_說明": "把想要的東西加進 items。status: wish（想要）/ bought（已入手）。image 填檔名（檔案放 public/images/wishlist/）；url 是商品連結；reason（想要的原因，會用醒目的方塊顯示）/ price / note / image 都可省略。",
+  "_範例": {
+    "name": "商品名稱",
+    "image": "example.webp",
+    "url": "https://example.com/item",
+    "price": "NT$ 1,000",
+    "reason": "想要的原因",
+    "note": "其他備註",
+    "status": "wish"
+  },
+  "items": [
+    {
+      "name": "Logitech G PRO X SUPERLIGHT 2",
+      "image": "logitech-g-pro-x-superlight-2-black.webp",
+      "url": "https://www.logitech.com/zh-tw/shop/p/pro-x2-superlight-wireless-mouse",
+      "price": "約 NT$ 3,390",
+      "reason": "現在的滑鼠壞了，需要換新",
+      "status": "wish"
+    },
+    {
+      "name": "Xiaomi Redmi Buds 8 Pro（黑色）",
+      "image": "redmi-buds-8-pro-black.webp",
+      "url": "https://www.mi.com/tw/product/redmi-buds-8-pro/",
+      "price": "約 NT$ 1,899",
+      "reason": "之前騎車不小心摔到，有時候會突然炸音",
+      "status": "wish"
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "_說明": "image 放檔名即可（檔案放在 public/images/singers/），沒放圖會自動顯示名字首字。link / note / en 都可省略。",
+  "items": [
+    { "name": "周興哲", "en": "Eric Chou", "image": "eric-chou.jpg", "note": "", "link": "" },
+    { "name": "薛之謙", "en": "Joker Xue", "image": "joker-xue.jpg", "note": "", "link": "" },
+    { "name": "黃子弘凡", "en": "", "image": "huang-zihong-fan.jpg", "note": "", "link": "" },
+    { "name": "姚曉棠", "en": "", "image": "yao-xiaotang.jpg", "note": "", "link": "" },
+    { "name": "周杰倫", "en": "Jay Chou", "image": "jay-chou.jpg", "note": "", "link": "" },
+    { "name": "毛不易", "en": "", "image": "mao-buyi.jpg", "note": "", "link": "" },
+    { "name": "周深", "en": "Charlie Zhou", "image": "charlie-zhou.jpg", "note": "", "link": "" },
+    { "name": "黃霄雲", "en": "", "image": "huang-xiaoyun.jpg", "note": "", "link": "" },
+    { "name": "陳奕迅", "en": "Eason Chan", "image": "eason-chan.jpg", "note": "", "link": "" },
+    { "name": "鄧紫棋", "en": "G.E.M.", "image": "gem.jpg", "note": "", "link": "" },
+    { "name": "蕭煌奇", "en": "", "image": "xiao-huang-chi.jpg", "note": "", "link": "" }
+  ]
+}
