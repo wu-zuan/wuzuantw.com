@@ -385,14 +385,14 @@ html[data-view="home"] [data-view-name="home"],
 html[data-view="singers"] [data-view-name="singers"],
 html[data-view="wishlist"] [data-view-name="wishlist"] { display: block; }
 .discover-choose { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; max-width: 720px; margin-inline: auto; }
-.discover-choice { position: relative; display: flex; flex-direction: column; gap: 2px; padding: 34px 28px 32px; border: 1px dashed rgba(255,255,255,.22); border-radius: 7px 17px 9px 5px; background: rgba(255,255,255,.015); transition: border-color var(--transition), background var(--transition), transform var(--transition); }
-.discover-choice:nth-child(even) { border-radius: 15px 5px 17px 7px; }
-.discover-choice:hover { border-color: var(--primary-color); background: rgba(0,242,255,.025); transform: translateY(-3px) rotate(-.4deg); }
-.discover-choice small { color: var(--primary-color); font-size: .9rem; letter-spacing: .08em; }
-.discover-choice strong { font-size: 1.65rem; line-height: 1.5; }
-.discover-choice em { margin-top: 10px; color: var(--text-muted); font-size: .98rem; line-height: 1.6; }
-.discover-count { margin-top: 16px; padding-top: 12px; border-top: 1px dashed rgba(255,255,255,.14); color: var(--primary-color); font-size: .88rem; letter-spacing: .06em; }
-.discover-choice b { position: absolute; top: 20px; right: 20px; color: var(--primary-color); }
+.discover-choice { --accent: var(--primary-color); --accent-rgb: 0,242,255; position: relative; display: flex; flex-direction: column; align-items: flex-start; padding: 34px 28px 28px; border: 1px dashed rgba(var(--accent-rgb),.38); border-radius: 7px 17px 9px 5px; background: radial-gradient(ellipse at 100% 0%, rgba(var(--accent-rgb),.12), transparent 65%), rgba(255,255,255,.02); transition: border-color var(--transition), background var(--transition), transform var(--transition), box-shadow var(--transition); }
+.discover-choice:nth-child(even) { --accent: #b48cff; --accent-rgb: 180,140,255; border-radius: 15px 5px 17px 7px; }
+.discover-choice:hover { border-color: var(--accent); box-shadow: 5px 5px 0 rgba(var(--accent-rgb),.22); transform: translateY(-3px) rotate(-.4deg); }
+.discover-choice small { color: var(--accent); font-size: .85rem; letter-spacing: .14em; text-transform: uppercase; opacity: .9; }
+.discover-choice strong { margin-top: 4px; color: #fff; font-size: 2rem; line-height: 1.4; letter-spacing: .06em; }
+.discover-choice em { margin-top: 12px; color: #b9b9c6; font-size: 1rem; line-height: 1.7; }
+.discover-count { margin-top: 22px; padding: 3px 14px 4px; border: 1px solid rgba(var(--accent-rgb),.5); border-radius: 2px 12px 3px 11px; background: rgba(var(--accent-rgb),.1); color: var(--accent); font-size: .9rem; letter-spacing: .06em; }
+.discover-choice b { position: absolute; top: 22px; right: 22px; color: var(--accent); }
 .discover-page .section.discover-sub { padding-top: 104px; }
 .discover-back { margin-bottom: 22px; }
 .discover-page .section { padding-block: 56px; }
