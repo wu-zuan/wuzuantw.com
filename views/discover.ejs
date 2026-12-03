@@ -5,23 +5,23 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>深入了解｜吳鑽 Wuzuan</title>
-    <meta name="description" content="吳鑽（Wuzuan）喜歡的歌手與願望清單。">
+    <meta name="description" content="吳鑽（Wuzuan）喜歡的歌手、願望清單與目前的目標。">
     <link rel="icon" type="image/png" href="/images/favicon.png">
     <link rel="shortcut icon" href="/images/favicon.png" type="image/png">
     <meta property="og:title" content="深入了解｜吳鑽 Wuzuan">
-    <meta property="og:description" content="喜歡的歌手與願望清單。">
+    <meta property="og:description" content="喜歡的歌手、願望清單與目前的目標。">
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://wuzuantw.com/discover">
     <meta property="og:image" content="https://wuzuantw.com/images/wuzuan.png">
     <%- include('partials/ink-font-links') %>
     <link rel="stylesheet" href="/css/style.css">
     <script>
-    // /discover 先顯示選單，#singers / #wishlist 才顯示對應內容。沒有 JS 時全部都會顯示。
+    // /discover 先顯示選單，#singers / #wishlist / #goals 才顯示對應內容。沒有 JS 時全部都會顯示。
     (function () {
         var root = document.documentElement;
         function sync() {
             var hash = location.hash.slice(1);
-            root.dataset.view = hash === 'singers' || hash === 'wishlist' ? hash : 'home';
+            root.dataset.view = hash === 'singers' || hash === 'wishlist' || hash === 'goals' ? hash : 'home';
         }
         sync();
         window.addEventListener('hashchange', function () { sync(); window.scrollTo(0, 0); });
@@ -39,6 +39,7 @@
                 <li><a href="/">首頁</a></li>
                 <li><a href="#singers">歌手</a></li>
                 <li><a href="#wishlist">願望</a></li>
+                <li><a href="#goals">目標</a></li>
             </ul>
         </div>
     </nav>
@@ -67,6 +68,13 @@
                     <strong>願望清單</strong>
                     <em>想入手的東西，還有想要的原因</em>
                     <span class="discover-count">目前記了 <%= wishlist.length %> 項</span>
+                    <b><%- include('partials/icon', { name: 'arrow-up-right' }) %></b>
+                </a>
+                <a href="#goals" class="discover-choice" data-aos="zoom-in">
+                    <small>Right now</small>
+                    <strong>目前的目標</strong>
+                    <em>想做到的事，還有想突破的自己</em>
+                    <span class="discover-count">目前立了 <%= goals.length %> 個</span>
                     <b><%- include('partials/icon', { name: 'arrow-up-right' }) %></b>
                 </a>
             </div>
@@ -136,16 +144,35 @@
             </div>
         </div>
     </section>
+
+    <section id="goals" class="section discover-sub" data-view-name="goals">
+        <div class="container">
+            <a href="#" class="back-link discover-back"><%- include('partials/icon', { name: 'arrow-left' }) %> 返回</a>
+            <h2 class="section-title" data-aos="fade-up"><span class="section-note" aria-hidden="true">Right now</span>目前的目標</h2>
+            <div class="goal-grid">
+                <% goals.forEach(goal => { %>
+                <div class="goal-card" data-aos="zoom-in">
+                    <span class="goal-name"><%= goal.name %></span>
+                    <% if (goal.detail) { %><span class="goal-detail"><%= goal.detail %></span><% } %>
+                </div>
+                <% }) %>
+                <div class="goal-card is-more" data-aos="zoom-in">
+                    <span class="more-title">未完待續</span>
+                    <span class="more-sub">to be continued</span>
+                </div>
+            </div>
+        </div>
+    </section>
     </main>
 
     <footer class="footer discover-footer">
         <div class="container">
             <div class="footer-meta">
                 <p class="copyright">&copy; <script>document.write(new Date().getFullYear())</script> Wuzuan. All rights reserved.</p>
-                <% const times = typeof updateTimes !== 'undefined' ? updateTimes : { home: updateTime, singers: updateTime, wishlist: updateTime }; %>
+                <% const times = typeof updateTimes !== 'undefined' ? updateTimes : { home: updateTime, singers: updateTime, wishlist: updateTime, goals: updateTime }; %>
                 <p class="last-updated" data-update-mode="<%= times.home.mode %>">
                     <span>最後更新</span>
-                    <% ['home', 'singers', 'wishlist'].forEach(view => { %>
+                    <% ['home', 'singers', 'wishlist', 'goals'].forEach(view => { %>
                     <time data-view-name="<%= view %>" datetime="<%= times[view].iso %>" title="<%= times[view].source %>"><%= times[view].display %></time>
                     <% }) %>
                 </p>
