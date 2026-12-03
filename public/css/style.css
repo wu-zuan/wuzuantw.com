@@ -378,13 +378,14 @@ em { font-style: normal; }
     .code-float { display: none; }
 }
 
-/* Discover: favourite singers + wishlist. Data comes from /data/*.json at build time. */
+/* Discover: favourite singers + wishlist + goals. Data comes from /data/*.json at build time. */
 .discover-page .container { width: min(960px, 100%); }
 html[data-view] [data-view-name] { display: none; }
 html[data-view="home"] [data-view-name="home"],
 html[data-view="singers"] [data-view-name="singers"],
-html[data-view="wishlist"] [data-view-name="wishlist"] { display: block; }
-.discover-choose { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; max-width: 720px; margin-inline: auto; }
+html[data-view="wishlist"] [data-view-name="wishlist"],
+html[data-view="goals"] [data-view-name="goals"] { display: block; }
+.discover-choose { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
 .discover-choice { --accent: var(--primary-color); --accent-rgb: 0,242,255; position: relative; display: flex; flex-direction: column; align-items: flex-start; padding: 34px 28px 28px; border: 1px dashed rgba(var(--accent-rgb),.38); border-radius: 7px 17px 9px 5px; background: radial-gradient(ellipse at 100% 0%, rgba(var(--accent-rgb),.12), transparent 65%), rgba(255,255,255,.02); transition: border-color var(--transition), background var(--transition), transform var(--transition), box-shadow var(--transition); }
 .discover-choice:nth-child(even) { --accent: #b48cff; --accent-rgb: 180,140,255; border-radius: 15px 5px 17px 7px; }
 .discover-choice:hover { border-color: var(--accent); box-shadow: 5px 5px 0 rgba(var(--accent-rgb),.22); transform: translateY(-3px) rotate(-.4deg); }
@@ -409,7 +410,7 @@ body.discover-page { min-height: 100vh; min-height: 100dvh; display: flex; flex-
 .singers-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px; }
 .singer-card { min-width: 0; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 10px; padding: 18px 8px 16px; border: 1px dashed rgba(255,255,255,.22); border-radius: 7px 17px 9px 5px; background: rgba(255,255,255,.015); transition: border-color var(--transition), background var(--transition); }
 .singer-card:nth-child(even) { border-radius: 15px 5px 17px 7px; }
-.singer-card.is-more, .wish-card.is-more { align-items: center; justify-content: center; gap: 2px; text-align: center; border-color: rgba(255,255,255,.12); background: transparent; }
+.singer-card.is-more, .wish-card.is-more, .goal-card.is-more { align-items: center; justify-content: center; gap: 2px; text-align: center; border-color: rgba(255,255,255,.12); background: transparent; }
 .more-title { color: var(--text-muted); font-size: 1.1rem; letter-spacing: .12em; }
 .more-sub { color: var(--primary-color); font-size: .8rem; opacity: .75; }
 a.singer-card:hover, a.wish-card:hover { border-color: var(--primary-color); background: rgba(0,242,255,.025); }
@@ -440,6 +441,12 @@ a.singer-card:hover, a.wish-card:hover { border-color: var(--primary-color); bac
 .wish-link { margin-top: 4px; color: var(--text-muted); font-size: .85rem; }
 a.wish-card:hover .wish-link { color: var(--primary-color); }
 
+.goal-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.goal-card { min-width: 0; display: flex; flex-direction: column; gap: 10px; padding: 24px 22px; border: 1px dashed rgba(255,255,255,.22); border-radius: 7px 17px 9px 5px; background: rgba(255,255,255,.015); }
+.goal-card:nth-child(even) { border-radius: 15px 5px 17px 7px; }
+.goal-name { font-size: 1.2rem; font-weight: 700; line-height: 1.5; overflow-wrap: anywhere; }
+.goal-detail { color: var(--text-muted); font-size: .98rem; line-height: 1.7; }
+
 @media (max-width: 1000px) {
     .singers-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
     .wish-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -449,6 +456,7 @@ a.wish-card:hover .wish-link { color: var(--primary-color); }
     .discover-page .section { padding-block: 40px; }
     .discover-page .section.discover-sub { padding-top: 90px; }
     .discover-choose { grid-template-columns: 1fr; }
+    .goal-grid { grid-template-columns: 1fr; gap: 10px; }
     .discover-hero { padding: 92px 0 24px; }
     .singers-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
     .wish-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }

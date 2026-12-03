@@ -76,13 +76,14 @@ const pages = {
     discover: {
         view: 'discover',
         outputs: ['discover/index.html'],
-        // The page has three views (menu / singers / wishlist) that each show their own
+        // The page has four views (menu / singers / wishlist / goals) that each show their own
         // "last updated". Inner views only react to their own content; the menu also
         // follows the inner views, but never the other way round.
         scopes: {
             home: ['views/discover.ejs', ...sharedViewDeps],
             singers: ['data/singers.json', 'public/images/singers'],
-            wishlist: ['data/wishlist.json', 'public/images/wishlist']
+            wishlist: ['data/wishlist.json', 'public/images/wishlist'],
+            goals: ['data/goals.json']
         }
     },
     pterodactyl: {
@@ -111,17 +112,19 @@ function pageUpdateTime(page, isCloudflareBuild, builtAt) {
 }
 
 function scopedUpdateTimes(page, isCloudflareBuild, builtAt) {
-    if (!isCloudflareBuild) return { home: LIVE_TIME, singers: LIVE_TIME, wishlist: LIVE_TIME };
+    if (!isCloudflareBuild) return { home: LIVE_TIME, singers: LIVE_TIME, wishlist: LIVE_TIME, goals: LIVE_TIME };
 
     const own = lastCommitDate(page.scopes.home);
     const singers = lastCommitDate(page.scopes.singers);
     const wishlist = lastCommitDate(page.scopes.wishlist);
-    const known = [own, singers, wishlist].filter(Boolean);
+    const goals = lastCommitDate(page.scopes.goals);
+    const known = [own, singers, wishlist, goals].filter(Boolean);
     const newest = known.length ? new Date(Math.max(...known)) : null;
     return {
         home: describeTime(newest, `${page.view} (menu)`, builtAt),
         singers: describeTime(singers, `${page.view} (singers)`, builtAt),
-        wishlist: describeTime(wishlist, `${page.view} (wishlist)`, builtAt)
+        wishlist: describeTime(wishlist, `${page.view} (wishlist)`, builtAt),
+        goals: describeTime(goals, `${page.view} (goals)`, builtAt)
     };
 }
 

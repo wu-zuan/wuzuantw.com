@@ -2,6 +2,12 @@
 
 改完 JSON 後重新 `npm run build`（或 push 讓 Cloudflare 自動建置）就會更新 /discover。
 
+## goals.json — 目前的目標
+```json
+{ "name": "目標", "detail": "想做到的原因或心情" }
+```
+- 只有 `name` 必填。
+
 ## singers.json — 喜歡的歌手
 ```json
 { "name": "周興哲", "en": "Eric Chou", "image": "eric.webp", "note": "最愛《怎麼了》", "link": "https://..." }
