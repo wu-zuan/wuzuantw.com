@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-TW">
+<html lang="zh-TW" class="is-reading">
 
 <head>
     <meta charset="UTF-8">
@@ -14,6 +14,8 @@
     <meta property="og:url" content="https://wuzuantw.com/discover">
     <meta property="og:image" content="https://wuzuantw.com/images/wuzuan.png">
     <%- include('partials/ink-font-links') %>
+    <link rel="preload" href="/weather.json" as="fetch" crossorigin>
+    <link rel="preload" href="/images/wuzuan-film.jpg" as="image">
     <link rel="stylesheet" href="/css/style.css">
     <script>
     // /discover 先顯示選單，#singers / #wishlist / #goals 才顯示對應內容。沒有 JS 時全部都會顯示。
@@ -29,8 +31,8 @@
     </script>
 </head>
 
-<body class="discover-page">
-    <div class="background-animation"></div>
+<body class="film-page side-page discover-page">
+    <div class="film-stage" aria-hidden="true"><canvas></canvas></div>
 
     <nav class="navbar project-navbar">
         <div class="container">
@@ -45,50 +47,48 @@
     </nav>
 
     <main>
-    <header class="project-hero discover-hero" data-view-name="home">
-        <div class="container">
-            <a href="/" class="back-link"><%- include('partials/icon', { name: 'arrow-left' }) %> 返回首頁</a>
-            <h1>深入了解</h1>
-            <p class="discover-lead">除了寫程式之外，我還喜歡這些。</p>
-        </div>
-    </header>
-
     <section class="section" data-view-name="home">
-        <div class="container">
+        <div class="container section-grid">
+            <header class="section-head">
+                <a href="/" class="back-link"><%- include('partials/icon', { name: 'arrow-left' }) %> 返回首頁</a>
+                <h1>深入了解</h1>
+                <p>除了寫程式之外，我還喜歡這些。</p>
+            </header>
             <div class="discover-choose">
-                <a href="#singers" class="discover-choice" data-aos="zoom-in">
-                    <small>On repeat</small>
-                    <strong>喜歡的歌手</strong>
-                    <em>常常單曲循環的歌手們</em>
-                    <span class="discover-count">目前收了 <%= singers.length %> 位</span>
-                    <b><%- include('partials/icon', { name: 'arrow-up-right' }) %></b>
+                <a href="#singers" class="discover-choice" data-aos="fade-up">
+                    <h2>喜歡的歌手</h2>
+                    <p>常常單曲循環的歌手們</p>
+                    <small>On repeat・目前收了 <%= singers.length %> 位</small>
+                    <%- include('partials/icon', { name: 'arrow-up-right' }) %>
                 </a>
-                <a href="#wishlist" class="discover-choice" data-aos="zoom-in">
-                    <small>Someday</small>
-                    <strong>願望清單</strong>
-                    <em>想入手的東西，還有想要的原因</em>
-                    <span class="discover-count">目前記了 <%= wishlist.length %> 項</span>
-                    <b><%- include('partials/icon', { name: 'arrow-up-right' }) %></b>
+                <a href="#wishlist" class="discover-choice" data-aos="fade-up">
+                    <h2>願望清單</h2>
+                    <p>想入手的東西，還有想要的原因</p>
+                    <small>Someday・目前記了 <%= wishlist.length %> 項</small>
+                    <%- include('partials/icon', { name: 'arrow-up-right' }) %>
                 </a>
-                <a href="#goals" class="discover-choice" data-aos="zoom-in">
-                    <small>Right now</small>
-                    <strong>目前的目標</strong>
-                    <em>想做到的事，還有想突破的自己</em>
-                    <span class="discover-count">目前立了 <%= goals.length %> 個</span>
-                    <b><%- include('partials/icon', { name: 'arrow-up-right' }) %></b>
+                <a href="#goals" class="discover-choice" data-aos="fade-up">
+                    <h2>目前的目標</h2>
+                    <p>想做到的事，還有想突破的自己</p>
+                    <small>Right now・目前立了 <%= goals.length %> 個</small>
+                    <%- include('partials/icon', { name: 'arrow-up-right' }) %>
                 </a>
             </div>
         </div>
     </section>
 
-    <section id="singers" class="section discover-sub" data-view-name="singers">
-        <div class="container">
-            <a href="#" class="back-link discover-back"><%- include('partials/icon', { name: 'arrow-left' }) %> 返回</a>
-            <h2 class="section-title" data-aos="fade-up"><span class="section-note" aria-hidden="true">On repeat</span>喜歡的歌手</h2>
+    <section id="singers" class="section" data-view-name="singers">
+        <div class="container section-grid">
+            <header class="section-head">
+                <a href="#" class="back-link"><%- include('partials/icon', { name: 'arrow-left' }) %> 返回</a>
+                <h2>喜歡的歌手</h2>
+                <p>On repeat</p>
+            </header>
+            <div>
             <div class="singers-grid">
                 <% singers.forEach(singer => { %>
                 <% const tag = singer.link ? 'a' : 'div'; %>
-                <<%= tag %> class="singer-card" data-aos="zoom-in"<% if (singer.link) { %> href="<%= singer.link %>" target="_blank" rel="noopener noreferrer"<% } %>>
+                <<%= tag %> class="singer-card" data-aos="fade-up"<% if (singer.link) { %> href="<%= singer.link %>" target="_blank" rel="noopener noreferrer"<% } %>>
                     <div class="singer-photo<%= singer.image ? '' : ' is-placeholder' %>">
                         <% if (singer.image) { %>
                         <img src="<%= singer.image %>" alt="<%= singer.name %>" loading="lazy" decoding="async">
@@ -103,23 +103,27 @@
                     </div>
                 </<%= tag %>>
                 <% }) %>
-                <div class="singer-card is-more" data-aos="zoom-in">
+                <div class="singer-card is-more" data-aos="fade-up">
                     <span class="more-title">未完待續</span>
                     <span class="more-sub">to be continued</span>
                 </div>
             </div>
             <p class="discover-credit">歌手照片來自 Wikimedia Commons（CC 授權）與 Apple Music</p>
+            </div>
         </div>
     </section>
 
-    <section id="wishlist" class="section discover-sub" data-view-name="wishlist">
-        <div class="container">
-            <a href="#" class="back-link discover-back"><%- include('partials/icon', { name: 'arrow-left' }) %> 返回</a>
-            <h2 class="section-title" data-aos="fade-up"><span class="section-note" aria-hidden="true">Someday</span>願望清單</h2>
+    <section id="wishlist" class="section" data-view-name="wishlist">
+        <div class="container section-grid">
+            <header class="section-head">
+                <a href="#" class="back-link"><%- include('partials/icon', { name: 'arrow-left' }) %> 返回</a>
+                <h2>願望清單</h2>
+                <p>Someday</p>
+            </header>
             <div class="wish-grid">
                 <% wishlist.forEach(item => { %>
                 <% const tag = item.url ? 'a' : 'div'; %>
-                <<%= tag %> class="wish-card<%= item.bought ? ' is-bought' : '' %>" data-aos="zoom-in"<% if (item.url) { %> href="<%= item.url %>" target="_blank" rel="noopener noreferrer"<% } %>>
+                <<%= tag %> class="wish-card<%= item.bought ? ' is-bought' : '' %>" data-aos="fade-up"<% if (item.url) { %> href="<%= item.url %>" target="_blank" rel="noopener noreferrer"<% } %>>
                     <div class="wish-photo<%= item.image ? '' : ' is-placeholder' %>">
                         <% if (item.image) { %>
                         <img src="<%= item.image %>" alt="<%= item.name %>" loading="lazy" decoding="async">
@@ -137,7 +141,7 @@
                     </div>
                 </<%= tag %>>
                 <% }) %>
-                <div class="wish-card is-more" data-aos="zoom-in">
+                <div class="wish-card is-more" data-aos="fade-up">
                     <span class="more-title">未完待續</span>
                     <span class="more-sub">to be continued</span>
                 </div>
@@ -145,18 +149,21 @@
         </div>
     </section>
 
-    <section id="goals" class="section discover-sub" data-view-name="goals">
-        <div class="container">
-            <a href="#" class="back-link discover-back"><%- include('partials/icon', { name: 'arrow-left' }) %> 返回</a>
-            <h2 class="section-title" data-aos="fade-up"><span class="section-note" aria-hidden="true">Right now</span>目前的目標</h2>
+    <section id="goals" class="section" data-view-name="goals">
+        <div class="container section-grid">
+            <header class="section-head">
+                <a href="#" class="back-link"><%- include('partials/icon', { name: 'arrow-left' }) %> 返回</a>
+                <h2>目前的目標</h2>
+                <p>Right now</p>
+            </header>
             <div class="goal-grid">
                 <% goals.forEach(goal => { %>
-                <div class="goal-card" data-aos="zoom-in">
+                <div class="goal-card" data-aos="fade-up">
                     <span class="goal-name"><%= goal.name %></span>
                     <% if (goal.detail) { %><span class="goal-detail"><%= goal.detail %></span><% } %>
                 </div>
                 <% }) %>
-                <div class="goal-card is-more" data-aos="zoom-in">
+                <div class="goal-card is-more" data-aos="fade-up">
                     <span class="more-title">未完待續</span>
                     <span class="more-sub">to be continued</span>
                 </div>
@@ -165,7 +172,7 @@
     </section>
     </main>
 
-    <footer class="footer discover-footer">
+    <footer class="footer">
         <div class="container">
             <div class="footer-meta">
                 <p class="copyright">&copy; <script>document.write(new Date().getFullYear())</script> Wuzuan. All rights reserved.</p>
@@ -182,6 +189,7 @@
 
     <script defer src="/js/reveal.js"></script>
     <script defer src="/js/update-time.js"></script>
+    <script type="module" src="/js/page-stage.mjs"></script>
 </body>
 
 </html>

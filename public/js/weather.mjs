@@ -61,3 +61,12 @@ export function watchWeather(arrived) {
 }
 
 export const weatherNow = () => latest;
+
+export function easeWeather(from, target, elapsed) {
+    const ease = (a, b) => a + (b - a) * (1 - Math.exp(-elapsed * 3.2));
+    return {
+        ...target,
+        ...Object.fromEntries(['temperature', 'cloud', 'rain', 'fog', 'storm'].map(key => [key, ease(from[key], target[key])])),
+        wind: from.wind.map((value, i) => ease(value, target.wind[i])),
+    };
+}

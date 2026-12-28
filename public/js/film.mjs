@@ -1,7 +1,10 @@
+import { getBirthdayState } from './birthday.mjs';
 import { createStage } from './film-stage.mjs';
 import { skyAt, sunHeight } from './sky.mjs';
-import { watchWeather, weatherNow } from './weather.mjs';
-import { artOf, picture, together } from './gem-art.mjs';
+import { easeWeather, watchWeather, weatherNow } from './weather.mjs';
+import { artOf, desktop, numeral, picture, together } from './gem-art.mjs';
+import { colourText, paint } from './ink.mjs';
+import { ageNow, begin, cheer, eveningOf, ignite } from './party.mjs';
 
 const SPIN = 6000;
 const SETTLE = 450;
@@ -13,7 +16,7 @@ const SNAP = .3;
 const WORKS = [
     { target: '.work:nth-of-type(1)', art: picture('/images/works/face-globe.jpg', 375) },
     { target: '.work:nth-of-type(2)', art: picture('/images/works/face-player.jpg', 345) },
-    { target: '.work:nth-of-type(3)', art: picture('/images/works/face-window.jpg', 375) },
+    { target: '.work:nth-of-type(3)', art: desktop('/images/works/face-window.jpg', 375) },
     { target: '.work:nth-of-type(4)', art: picture('/images/works/face-nfc.jpg', 345) },
 ];
 const REACH = 16;
@@ -89,6 +92,9 @@ const LANDING = 1.3;
 const PUSH = 1.6;
 const CIRCLE = Math.PI * 2;
 const HINT = '點鑽石 · 左右滑';
+const WISH = ['生日', '快樂'];
+const LAST_SECONDS = 10;
+const ETCHED = .62;
 
 const clamp = (value, low = 0, high = 1) => Math.min(high, Math.max(low, value));
 const smooth = value => value * value * (3 - 2 * value);
@@ -154,7 +160,6 @@ let spinSpeed = 0;
 let colouredAt = 0;
 let bolt = 0;
 const flow = [Date.now() / 3600000 % 1000 * .6, Date.now() / 3600000 % 1000 * .18];
-const painted = new Map();
 const report = document.querySelector('.weather');
 const degrees = report.querySelector('strong');
 const condition = report.querySelector('span');
@@ -170,16 +175,19 @@ let slot = 0;
 let turn = 0;
 let turning = false;
 let engraved = null;
+let redraw = null;
+let engravedSecond = 0;
 let wanted = null;
 let wantedFor = 0;
 let busy = false;
 let pointed = null;
 let pointedAt = 0;
 let marked = null;
+const party = { on: getBirthdayState().isBirthday, turned: -Infinity, count: 0, place: 0 };
 let chosen = null;
 
 try {
-    stage = createStage(canvas);
+    stage = createStage(canvas, party.on ? WISH : null);
 } catch (error) {
     console.error(error);
 }
@@ -219,35 +227,6 @@ function scrollView() {
         const next = Math.max(end + 1, bounds[i + 1].top + margin);
         if (position < next) return mixView(scenes[i].to, scenes[i + 1].from, smooth((position - end) / (next - end)));
     }
-}
-
-function easeWeather(target) {
-    const elapsed = (performance.now() - easedAt) / 1000;
-    easedAt = performance.now();
-    if (!weather || reducedMotion.matches) return target;
-    const ease = (from, to) => lerp(from, to, 1 - Math.exp(-elapsed * 3.2));
-    return {
-        ...target,
-        ...Object.fromEntries(['temperature', 'cloud', 'rain', 'fog', 'storm'].map(key => [key, ease(weather[key], target[key])])),
-        wind: weather.wind.map((value, i) => ease(value, target.wind[i])),
-    };
-}
-
-function paint(name, value) {
-    if (painted.get(name) === value) return;
-    painted.set(name, value);
-    document.body.style.setProperty(name, value);
-}
-
-function colourText() {
-    const colour = tone => `rgb(${tone.map(Math.round).join(' ')})`;
-    const veil = clamp(sky.day * 1.7);
-    paint('--shade', sky.shade.map(Math.round).join(' '));
-    paint('--day', veil.toFixed(2));
-    paint('--film-ink', colour(sky.ink));
-    paint('--text-color', colour(sky.ink.map(value => value * .95)));
-    paint('--text-muted', colour(sky.ink.map(value => value * lerp(.68, .87, veil))));
-    paint('--tone', colour(sky.tone));
 }
 
 function spinDay(known) {
@@ -296,18 +275,52 @@ function weatherArrived() {
     if (reducedMotion.matches && bounds.length) drawStill();
 }
 
+const age = document.querySelector('[data-age]');
+
+function followBirthday() {
+    const { isBirthday, days, hours, minutes, seconds } = getBirthdayState();
+    const near = !isBirthday && !days && !hours && !minutes && seconds <= LAST_SECONDS;
+    party.count = near ? seconds : 0;
+    if (party.on === isBirthday) return;
+    party.on = isBirthday;
+    party.turned = time;
+    write(age, String(ageNow()));
+    stage?.spell(isBirthday ? WISH : null).then(() => { if (reducedMotion.matches) drawStill(); });
+    begin(time, .5);
+}
+
+function partyArt() {
+    if (!atTop()) return null;
+    if (party.on) return numeral(String(ageNow()));
+    return party.count ? numeral(String(party.count)) : null;
+}
+
+function celebrate(view) {
+    const since = time - party.turned;
+    const arrival = smooth(clamp((since - .1) / 1.1));
+    const burst = Math.min(since / .06, 1) * Math.exp(-since * 2.2);
+    view.letters = [...view.letters.slice(0, 3), view.letters[3] * arrival];
+    view.flash += burst * 1.5;
+    view.core += burst * 1.4;
+    const place = bounds.findLastIndex(({ top }) => window.scrollY + window.innerHeight / 2 >= top);
+    if (place !== party.place) cheer(time);
+    party.place = place;
+    ignite(view, time);
+}
+
 function followClock() {
     const now = Date.now();
     const observed = weatherNow();
     const behind = spinDay(observed.known);
     const due = !sky || Math.abs(now - skyTime) >= 250;
     if (!due && !behind && performance.now() - arrivedAt > 2500) return;
-    weather = easeWeather(observed);
+    weather = weather && !reducedMotion.matches ? easeWeather(weather, observed, (performance.now() - easedAt) / 1000) : observed;
+    easedAt = performance.now();
     if (due) skyTime = now;
-    sky = skyAt(now - behind, weather, now);
+    sky = skyAt((party.on ? eveningOf(now) : now) - behind, weather, now);
     if (!due && performance.now() - colouredAt < 80) return;
     colouredAt = performance.now();
-    colourText();
+    colourText(sky);
     showReadings(spinStart ? now - behind : now);
 }
 
@@ -428,11 +441,13 @@ function frameUpright(view) {
     const toGem = headingOf(flight.eye, HEART).reduce((sum, value, axis) => sum + value * facing[axis], 0);
     const inside = smooth(clamp((13 - Math.hypot(...eye.map((value, axis) => value - HEART[axis]))) / 8));
     const boost = lerp(lerp(2.4, 1.35, smooth(clamp((toGem - .6) / .3))), .8, inside);
+    const shown = shot.first ? 1 - smooth(clamp((shot.gone - .25) / .3)) : 0;
     backdrop.style.setProperty('--hush', (Math.max(away, handheld.matches ? smooth(rush) : 0) * Math.max(inside * .72, Math.min(.66, .16 + sky.day * .48 + sky.rain * .5))).toFixed(3));
     return {
         eye,
         roll: flight.roll * away,
-        letters: [size * .51, size, GEM.height + size * 1.04, shot.first ? 1 - smooth(clamp((shot.gone - .25) / .3)) : 0],
+        letters: [size * .51, size, GEM.height + size * (party.on ? 1.24 : 1.04), shown],
+        party: party.on ? lerp(.65, 1, shown) : 0,
         exposure: view.exposure * lerp(1, lerp(boost, 1, sky.day), away),
         aim: eye.map((value, axis) => value + front[axis] * 20),
         lens: lerp(lens, 1.35, away),
@@ -470,7 +485,8 @@ function frameFor(view) {
     const aspect = window.innerWidth / window.innerHeight;
     const wide = smooth(clamp((aspect - .8) / .45));
     const reach = 7.98 * aspect;
-    const size = clamp(reach - 5.3, 3.6, 6);
+    const size = party.on ? clamp(reach - 5.6, 4.2, 10) : clamp(reach - 5.3, 3.6, 6);
+    const inner = party.on ? 4.5 : 4.2;
     return soar({
         ...view,
         sky,
@@ -478,7 +494,8 @@ function frameFor(view) {
         flow,
         bolt,
         strike,
-        letters: [Math.min(reach - .7 - size / 2, 4.2 + size / 2), size, 5.95 + clamp((1.25 - aspect) / .25) * 1.1, posterLayout.matches ? view.name : 0],
+        letters: [Math.min(reach - (party.on ? 1 : .7) - size / 2, inner + size / 2), size, 5.95 + clamp((1.25 - aspect) / .25) * 1.1, posterLayout.matches ? view.name : 0],
+        party: party.on ? lerp(1, .38, clamp(view.side / ASIDE.side)) : 0,
         exposure: view.exposure * lerp(view.tall, 1, wide) * (1 - sky.day * .5 * clamp(view.side / ASIDE.side)),
         lens: view.lens * lerp(clamp(aspect * 1.12, .46, .57), 1, wide) * (posterLayout.matches ? 1 - .3 * clamp((1.5 - aspect) / .4) * clamp(view.side / ASIDE.side) : 1),
         shift: [lerp(view.rise * .17, view.side * aspect, wide), lerp(Math.max(view.lift, 0), view.lift, wide) + view.rise * (1 - wide) + (posterLayout.matches ? 0 : view.name * window.scrollY / window.innerHeight * 2)],
@@ -623,7 +640,7 @@ function artFor(item) {
 }
 
 function artHere() {
-    return pointed ? artFor(pointed) : crowdHere();
+    return pointed ? artFor(pointed) : partyArt() ?? crowdHere();
 }
 
 function mark(subject) {
@@ -633,11 +650,21 @@ function mark(subject) {
     marked?.classList.add('is-mirrored');
 }
 
+const secondNow = () => Math.ceil(Date.now() / 1000);
+
+function keepCounting() {
+    if (!redraw || busy || turning || secondNow() === engravedSecond) return;
+    engravedSecond = secondNow();
+    stage.engrave(slot, redraw);
+}
+
 async function engrave(art) {
     busy = true;
     try {
         const draw = await art.draw();
         stage.engrave(1 - slot, draw);
+        redraw = art.live ? draw : null;
+        engravedSecond = secondNow();
         turning = true;
     } catch (error) {
         console.error(error);
@@ -660,10 +687,12 @@ function showPlace(delta) {
     wantedFor = art?.key === wanted?.key ? wantedFor + delta : 0;
     wanted = art;
     if (started && !rushing && wanted && !busy && !turning && wanted.key !== engraved?.key && (pointed || wantedFor > .08)) engrave(wanted);
+    const celebrating = Boolean(partyArt());
     const hurried = !wanted || wanted.key === engraved?.key ? 1 : 3;
-    if (turning) turn += delta * hurried / (pointed ? SNAP : QUICK);
+    if (turning) turn += delta * hurried / (pointed || party.count ? SNAP : QUICK);
     if (turn >= 1) finishTurn();
-    lit = lerp(lit, engraved && art && !atTop() && (posterLayout.matches || upright.matches) ? 1 : 0, 1 - Math.exp(-delta * 2.2));
+    if (art && lit > .01) keepCounting();
+    lit = lerp(lit, engraved && art && (!atTop() || celebrating && engraved.key.startsWith('numeral')) && (posterLayout.matches || upright.matches) ? celebrating ? ETCHED : 1 : 0, 1 - Math.exp(-delta * 2.2));
     bright = lerp(bright, brightnessHere(), 1 - Math.exp(-delta * 7));
     return [slot, clamp(turn), lit, bright];
 }
@@ -684,7 +713,9 @@ function drawStill() {
     followScroll();
     if (!stage) return;
     resizeStage();
-    stage.render({ ...frameFor(scrollView()), show: [slot, 0, engraved && artHere() && !atTop() && (posterLayout.matches || upright.matches) ? 1 : 0, brightnessHere()] }, 16);
+    followBirthday();
+    if (artHere()) keepCounting();
+    stage.render({ ...frameFor(scrollView()), party: 0, show: [slot, 0, engraved && artHere() && (!atTop() || partyArt()) && (posterLayout.matches || upright.matches) ? partyArt() ? ETCHED : 1 : 0, brightnessHere()] }, 16);
     showStillPlace();
     revealStage();
 }
@@ -699,6 +730,7 @@ function tick(now) {
     clock += Math.min(elapsed, 1);
     followRush(delta);
     followScroll();
+    followBirthday();
     if (!stage || stage.isLost()) return;
 
     const target = scrollView();
@@ -710,6 +742,7 @@ function tick(now) {
     view.core += pulse * .75;
     view.eye = [view.eye[0] + pointer.easedX * .35, view.eye[1] - pointer.easedY * .15, view.eye[2]];
     view.show = showPlace(delta);
+    celebrate(view);
     blow(delta);
     stage.render(view, time);
     revealStage();
@@ -725,6 +758,7 @@ function start() {
         drawStill();
         return;
     }
+    if (party.on) begin(time, OPENING - .8);
     if (window.scrollY > 40) clock = OPENING;
     else if (!weatherNow().known) spinStart = performance.now();
     lastFrame = performance.now();
@@ -745,6 +779,11 @@ document.querySelectorAll('main .section a').forEach(link => {
 });
 window.addEventListener('scroll', () => { if (reducedMotion.matches) drawStill(); }, { passive: true });
 setInterval(() => { if (reducedMotion.matches) drawStill(); }, 60000);
+setInterval(() => {
+    if (!reducedMotion.matches || document.hidden) return;
+    followBirthday();
+    if (party.count || redraw && artHere()) drawStill();
+}, 1000);
 reducedMotion.addEventListener('change', start);
 new ResizeObserver(() => {
     measure();
@@ -763,9 +802,7 @@ setTimeout(() => { if (!canvas.classList.contains('is-ready')) document.document
 watchWeather(weatherArrived);
 Promise.all([stage?.ready, stage?.lettering]).then(start);
 
-const age = document.querySelector('[data-age]');
-const today = new Date(Date.now() + 8 * 3600000);
-age.textContent = today.getUTCFullYear() - 2011 - Number(today.getUTCMonth() < 3 || (today.getUTCMonth() === 3 && today.getUTCDate() < 27));
+write(age, String(ageNow()));
 
 const RUSH = 2.5;
 let lastScroll = window.scrollY;

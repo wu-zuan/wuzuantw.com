@@ -1,3 +1,5 @@
+import { createShow } from './fireworks.mjs';
+
 const FACETS = 30;
 const SHARDS = 9;
 const SLABS = 4;
@@ -24,9 +26,11 @@ uniform vec4 uFigure;
 uniform vec4 uGem[${FACETS}];
 uniform vec4 uShardBall[${SHARDS}];
 uniform vec4 uShardSlab[${SHARDS * SLABS}];
-uniform sampler2D uProfile, uPortrait, uOutline, uGlyphs, uWorks, uFaceMap;
+uniform sampler2D uProfile, uPortrait, uOutline, uGlyphs, uWorks, uFaceMap, uFire;
 uniform vec4 uShow;
 uniform vec4 uName;
+uniform float uTall, uParty;
+uniform vec3 uField;
 uniform float uDust;
 uniform vec3 uTintA, uTintB;
 uniform vec3 uZenith, uMiddle, uLow, uHorizon, uCloud, uShadow, uGlow, uSunTone, uAmbient, uSunAt;
@@ -156,9 +160,17 @@ vec3 orbs(vec3 d) {
     return (c + disc.rgb * disc.a * (1.0 - uDay * .6)) * uClear;
 }
 
+vec3 fire(vec3 d) {
+    if (uParty < .002 || d.z > -.05) return vec3(0);
+    vec2 at = (d.xy / -d.z - vec2(uField.x, 0)) / uField.yz;
+    if (at.x < 0.0 || at.x > 1.0 || at.y < 0.0 || at.y > 1.0) return vec3(0);
+    vec3 burn = texture(uFire, at).rgb;
+    return burn * (.7 + burn * 2.6) * uParty;
+}
+
 vec3 sky(vec3 d) {
     vec3 c = air(d);
-    c += orbs(d);
+    c += orbs(d) + fire(d);
     if (uStars > .01) {
         vec3 e = uHeavens * d;
         float clear = uStars * smoothstep(.0, .08, d.y) * (1.0 - moon(d).a);
@@ -480,7 +492,7 @@ float shardHit(vec3 o, vec3 d, out vec3 normal, out float edge) {
 
 float glyph(vec2 p, float lod) {
     float side = step(0.0, p.x);
-    vec2 cell = vec2(p.x - mix(-uName.x, uName.x, side), p.y - uName.z) / vec2(uName.y, uName.y * 1.301) + .5;
+    vec2 cell = vec2(p.x - mix(-uName.x, uName.x, side), p.y - uName.z) / vec2(uName.y, uName.y * uTall) + .5;
     vec2 inside = step(0.0, cell) * step(cell, vec2(1.0));
     return textureLod(uGlyphs, vec2((cell.x + side) * .5, 1.0 - cell.y), lod).r * inside.x * inside.y;
 }
@@ -488,7 +500,7 @@ float glyph(vec2 p, float lod) {
 float nameShade(vec3 o, vec3 d) {
     if (uName.w < .002 || uDay < .02 || d.z > -.05) return 0.0;
     vec2 p = (o + d * ((-2.6 - o.z) / d.z)).xy;
-    vec2 away = abs(vec2(abs(p.x) - uName.x, p.y - uName.z)) / (uName.y * vec2(.5, .65));
+    vec2 away = abs(vec2(abs(p.x) - uName.x, p.y - uName.z)) / (uName.y * vec2(.5, uTall * .5));
     float halo = smoothstep(1.35, .55, length(away));
     float close = glyph(p, 5.0) * .5 + glyph(p + vec2(.1, .12), 6.0) * .5;
     return clamp(halo * .42 + close * .6, 0.0, .8) * uDay * uName.w;
@@ -551,7 +563,7 @@ vec3 mirrored(vec3 p, vec3 d, float t) {
     }
     vec3 r = reflect(d, normalize(vec3(ripple.x * calm * 2.0 + rings.x, 1.0, ripple.y * calm * 5.0 + rings.y)));
     r.y = max(r.y, .002);
-    vec3 c = air(r) + orbs(r);
+    vec3 c = air(r) + orbs(r) + fire(r) * 3.0;
     float far;
     vec4 name = nameColor(p, r, far);
     c = mix(c, name.rgb * .22, name.a * .7);
@@ -978,6 +990,9 @@ function link(gl, vertex, fragment) {
     return { program, at };
 }
 
+const NAME_TALL = 1.301;
+const WORDS_TALL = .56;
+
 async function drawName() {
     const response = await fetch('/images/identity/wuzuan-name.svg');
     const drawing = new DOMParser().parseFromString(await response.text(), 'image/svg+xml');
@@ -992,6 +1007,26 @@ async function drawName() {
         pen.translate(x, y);
         pen.scale(scaleX, scaleY);
         pen.fill(new Path2D(path.getAttribute('d')));
+    });
+    return sheet;
+}
+
+async function drawWords([first, second]) {
+    await document.fonts.load('700 500px "Wuzuan Ink"', first + second);
+    const sheet = document.createElement('canvas');
+    const pen = sheet.getContext('2d');
+    sheet.width = 2048;
+    sheet.height = Math.round(1024 * WORDS_TALL);
+    pen.font = '700 480px "Wuzuan Ink"';
+    pen.textAlign = 'center';
+    pen.fillStyle = pen.strokeStyle = '#fff';
+    pen.lineWidth = 16;
+    pen.lineJoin = 'round';
+    [...first, ...second].forEach((letter, i) => {
+        const { actualBoundingBoxAscent: above, actualBoundingBoxDescent: below } = pen.measureText(letter);
+        const place = [256 + i * 512, (sheet.height + above - below) / 2];
+        pen.strokeText(letter, ...place);
+        pen.fillText(letter, ...place);
     });
     return sheet;
 }
@@ -1030,7 +1065,7 @@ function drawFacets() {
     return map;
 }
 
-export function createStage(canvas) {
+export function createStage(canvas, words) {
     const gl = canvas.getContext('webgl2', { alpha: false, antialias: false, depth: false, powerPreference: 'high-performance' });
     if (!gl) return null;
 
@@ -1066,13 +1101,18 @@ export function createStage(canvas) {
     });
     portrait.src = '/images/wuzuan-film.jpg';
     bindTexture(gl, 3, () => gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4)));
-    const lettering = drawName().then(glyphs => {
+    let tall = NAME_TALL;
+    const spell = words => (words ? drawWords(words) : drawName()).then(glyphs => {
+        tall = words ? WORDS_TALL : NAME_TALL;
         gl.activeTexture(gl.TEXTURE3);
         gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, glyphs);
         gl.generateMipmap(gl.TEXTURE_2D);
         gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
         return true;
     }, () => false);
+    const lettering = spell(words);
+    gl.uniform1i(scene.at('uFire'), 6);
+    let burn = null;
 
     const blank = () => gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4));
     bindTexture(gl, 4, blank);
@@ -1144,6 +1184,12 @@ export function createStage(canvas) {
             const scale = view.lens / dot(ray, front);
             return [dot(ray, right) * scale + view.shift[0], dot(ray, up) * scale + view.shift[1]];
         });
+        if (view.party > .002) {
+            burn ??= createShow(gl, link, 6);
+            const field = burn(view.shells, view.field);
+            gl.useProgram(scene.program);
+            gl.uniform3fv(scene.at('uField'), field);
+        }
         for (const { program, at } of [scene, dust]) {
             gl.useProgram(program);
             gl.uniform2f(at('uRes'), canvas.width, canvas.height);
@@ -1208,6 +1254,8 @@ export function createStage(canvas) {
         gl.uniform1f(scene.at('uDry'), sky.dry);
         gl.uniform1f(scene.at('uLamp'), view.core * (1 - sky.day * .72));
         gl.uniform4fv(scene.at('uName'), view.letters);
+        gl.uniform1f(scene.at('uTall'), tall);
+        gl.uniform1f(scene.at('uParty'), burn ? view.party : 0);
         gl.uniform4fv(scene.at('uShow'), view.show);
         gl.disable(gl.BLEND);
         gl.drawArrays(gl.TRIANGLES, 0, 3);
@@ -1217,5 +1265,5 @@ export function createStage(canvas) {
         gl.drawArrays(gl.POINTS, 0, DUST);
     }
 
-    return { ready, lettering, resize, render, silhouette: () => silhouette, engrave, isLost: () => gl.isContextLost() };
+    return { ready, lettering, spell, resize, render, silhouette: () => silhouette, engrave, isLost: () => gl.isContextLost() };
 }

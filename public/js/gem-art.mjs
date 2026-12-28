@@ -1,9 +1,12 @@
+import { getBirthdayState } from './birthday.mjs';
+
 const CENTER = [200, 202];
 const HULL = [[181, -7], [290, 72], [404, 183], [358, 296], [246, 404], [172, 402], [92, 328], [-8, 214], [87, 70]];
 const FEW = {
     2: { size: 176, seats: [[108, 212], [290, 212]] },
     4: { size: 184, seats: [[196, 88], [98, 212], [290, 212], [196, 330]] },
 };
+const COUNT = { x: 302, y: 261, slope: .085, size: 22, colour: '#b8fff6' };
 const cache = new Map();
 
 function load(source) {
@@ -53,7 +56,7 @@ function negative(pen, size) {
     pen.drawImage(pen.canvas, 0, 0, size, size);
 }
 
-function rounded(pen, image, width, height, corner, backing = 'transparent') {
+function rounded(pen, image, width, height, corner, backing = 'transparent', high = .5) {
     pen.save();
     pen.beginPath();
     pen.roundRect(CENTER[0] - width / 2, CENTER[1] - height / 2, width, height, corner);
@@ -62,7 +65,7 @@ function rounded(pen, image, width, height, corner, backing = 'transparent') {
     pen.clip();
     const ratio = image.naturalWidth / image.naturalHeight;
     const across = Math.max(width, height * ratio);
-    pen.drawImage(image, CENTER[0] - across / 2, CENTER[1] - across / ratio / 2, across, across / ratio);
+    pen.drawImage(image, CENTER[0] - across / 2, CENTER[1] - height / 2 - (across / ratio - height) * high, across, across / ratio);
     pen.restore();
 }
 
@@ -73,10 +76,67 @@ export function picture(source, width, height = width) {
     } };
 }
 
-export function portrait(source) {
+function countDown(pen) {
+    const { isBirthday, days, ...rest } = getBirthdayState();
+    const time = [rest.hours, rest.minutes, rest.seconds].map(value => String(value).padStart(2, '0')).join(':');
+    pen.save();
+    pen.transform(1, COUNT.slope, 0, 1, COUNT.x, COUNT.y);
+    pen.font = `700 ${COUNT.size}px "Wuzuan Ink"`;
+    pen.textAlign = 'center';
+    pen.fillStyle = COUNT.colour;
+    (isBirthday ? ['生日快樂！'] : [`${days} 天`, time]).forEach((line, i) => pen.fillText(line, 0, i * COUNT.size));
+    pen.restore();
+}
+
+export function desktop(source, width) {
+    return { key: source, span: width, live: true, draw: async () => {
+        const [image] = await Promise.all([load(source), document.fonts.load('700 28px "Wuzuan Ink"', '0123456789:天生日快樂！')]);
+        return pen => {
+            place(pen, image, width, width);
+            countDown(pen);
+        };
+    } };
+}
+
+export function numeral(number) {
+    return { key: `numeral:${number}`, span: 300, draw: async () => {
+        await document.fonts.load('700 190px "Wuzuan Ink"', '0123456789');
+        return pen => {
+            pen.fillStyle = '#000';
+            pen.fillRect(0, 0, 400, 400);
+            pen.font = '700 190px "Wuzuan Ink"';
+            pen.textAlign = 'center';
+            const { actualBoundingBoxAscent: above, actualBoundingBoxDescent: below } = pen.measureText(number);
+            const middle = CENTER[1] + (above - below) / 2;
+            const ice = pen.createLinearGradient(0, middle - above, 0, middle);
+            ice.addColorStop(0, '#ffffff');
+            ice.addColorStop(1, '#a5f2ee');
+            pen.fillStyle = ice;
+            pen.shadowColor = '#3fb4c4';
+            pen.shadowBlur = 60;
+            pen.fillText(number, CENTER[0], middle);
+        };
+    } };
+}
+
+export function portrait(source, high) {
     return { key: source, span: 290, draw: async () => {
         const image = await load(source);
-        return pen => rounded(pen, image, 290, 290, 145);
+        return pen => rounded(pen, image, 290, 290, 145, 'transparent', high);
+    } };
+}
+
+function showcase(source) {
+    return { key: `showcase:${source}`, span: 300, draw: async () => {
+        const image = await load(source);
+        return pen => {
+            const light = pen.createRadialGradient(...CENTER, 0, ...CENTER, 190);
+            light.addColorStop(0, '#8fa3b8');
+            light.addColorStop(1, '#000');
+            pen.fillStyle = light;
+            pen.fillRect(0, 0, 400, 400);
+            place(pen, image, 300, 300);
+        };
     } };
 }
 
@@ -142,7 +202,7 @@ function seatsFor(count) {
 }
 
 export function together(key, arts) {
-    return { key: `together:${key}`, draw: async () => {
+    return { key: `together:${key}`, live: arts.some(art => art.live), draw: async () => {
         const results = await Promise.allSettled(arts.map(art => art.draw()));
         const drawn = arts.map((art, i) => ({ span: art.span, draw: results[i].value })).filter(({ draw }) => draw);
         const { size, seats } = seatsFor(drawn.length);
@@ -162,7 +222,12 @@ export function together(key, arts) {
 }
 
 export function artOf(item) {
-    if (item.matches('.skill-card')) return icon(item);
+    if (item.matches('.skill-card, .feature-card')) return icon(item);
+    if (item.matches('.singer-card, .wish-card')) {
+        const source = item.querySelector('img')?.getAttribute('src');
+        if (!source) return null;
+        return item.matches('.wish-card') ? showcase(source) : portrait(source, .18);
+    }
     if (item.matches('.event-card')) return badge(item);
     if (item.matches('.friend-card')) return portrait(item.querySelector('img').getAttribute('src'));
     if (item.matches('.team-card')) {

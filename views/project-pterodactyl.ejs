@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-TW">
+<html lang="zh-TW" class="is-reading">
 
 <head>
     <meta charset="UTF-8">
@@ -14,11 +14,13 @@
 
 
     <%- include('partials/ink-font-links') %>
+    <link rel="preload" href="/weather.json" as="fetch" crossorigin>
+    <link rel="preload" href="/images/wuzuan-film.jpg" as="image">
     <link rel="stylesheet" href="/css/style.css">
 </head>
 
-<body>
-    <div class="background-animation"></div>
+<body class="film-page side-page">
+    <div class="film-stage" aria-hidden="true"><canvas></canvas></div>
 
     <nav class="navbar project-navbar">
         <div class="container">
@@ -31,37 +33,23 @@
         </div>
     </nav>
 
-    <header class="project-hero">
-        <div class="container">
-            <a href="/#portfolio" class="back-link">
-                <%- include('partials/icon', { name: 'arrow-left' }) %> 返回作品集
-            </a>
-            <h1 data-aos="fade-right">Pterodactyl Panel Resource Notification Bot</h1>
-            <div class="project-meta" data-aos="fade-right" data-aos-delay="100">
-                <span><%- include('partials/icon', { name: 'discord' }) %> Discord Bot</span>
-                <span><%- include('partials/icon', { name: 'code' }) %> Node.js</span>
-                <span><%- include('partials/icon', { name: 'server' }) %> Pterodactyl Panel</span>
-            </div>
-            <div class="cta-buttons" style="justify-content: center;" data-aos="fade-up" data-aos-delay="200">
-                <a href="https://discord.com/oauth2/authorize?client_id=1431556086204338267" target="_blank"
-                    class="btn btn-primary">
-                    <%- include('partials/icon', { name: 'robot' }) %> 邀請機器人
-                </a>
-            </div>
-        </div>
-    </header>
-
+    <main>
     <section class="section">
-        <div class="container">
+        <div class="container section-grid">
+            <header class="section-head">
+                <a href="/#portfolio" class="back-link"><%- include('partials/icon', { name: 'arrow-left' }) %> 返回作品集</a>
+                <h1 class="is-long">Pterodactyl Panel Resource Notification Bot</h1>
+                <p>Discord Bot・Node.js</p>
+            </header>
             <div class="project-content">
-                <h2 data-aos="fade-up">專案介紹</h2>
-                <p data-aos="fade-up" data-aos-delay="100">
+                <p class="project-lead">
                     這是一個專為 Pterodactyl (翼龍) 面板設計的 Discord 機器人，旨在協助伺服器管理者即時監控伺服器資源使用情況，並透過 Discord 發送自動化警報。
                 </p>
+                <a href="https://discord.com/oauth2/authorize?client_id=1431556086204338267" target="_blank" class="btn btn-primary"><%- include('partials/icon', { name: 'robot' }) %> 邀請機器人</a>
 
                 <h2 data-aos="fade-up">主要功能</h2>
                 <div class="feature-grid">
-                    <div class="feature-card" data-aos="zoom-in" data-aos-delay="100">
+                    <div class="feature-card" data-aos="fade-up">
                         <div class="feature-icon">
                             <%- include('partials/icon', { name: 'chart-pie' }) %>
                         </div>
@@ -72,7 +60,7 @@
                             <li>即時掌握伺服器健康狀態</li>
                         </ul>
                     </div>
-                    <div class="feature-card" data-aos="zoom-in" data-aos-delay="200">
+                    <div class="feature-card" data-aos="fade-up">
                         <div class="feature-icon">
                             <%- include('partials/icon', { name: 'gamepad' }) %>
                         </div>
@@ -83,7 +71,7 @@
                             <li>支援多伺服器列表分頁瀏覽</li>
                         </ul>
                     </div>
-                    <div class="feature-card" data-aos="zoom-in" data-aos-delay="300">
+                    <div class="feature-card" data-aos="fade-up">
                         <div class="feature-icon">
                             <%- include('partials/icon', { name: 'language' }) %>
                         </div>
@@ -94,7 +82,7 @@
                             <li>無縫切換，提供在地化體驗</li>
                         </ul>
                     </div>
-                    <div class="feature-card" data-aos="zoom-in" data-aos-delay="400">
+                    <div class="feature-card" data-aos="fade-up">
                         <div class="feature-icon">
                             <%- include('partials/icon', { name: 'robot' }) %>
                         </div>
@@ -109,15 +97,15 @@
 
                 <h2 data-aos="fade-up">快速指令</h2>
                 <ul class="command-list">
-                    <li class="command-item" data-aos="fade-up" data-aos-delay="100">
+                    <li class="command-item" data-aos="fade-up">
                         <span class="command-code">/setup</span>
                         <span class="command-desc">初始化設定，連結您的 Pterodactyl 面板 API。</span>
                     </li>
-                    <li class="command-item" data-aos="fade-up" data-aos-delay="200">
+                    <li class="command-item" data-aos="fade-up">
                         <span class="command-code">/notification-setup</span>
                         <span class="command-desc">設定資源通知，選擇要監控的伺服器。</span>
                     </li>
-                    <li class="command-item" data-aos="fade-up" data-aos-delay="300">
+                    <li class="command-item" data-aos="fade-up">
                         <span class="command-code">/help</span>
                         <span class="command-desc">查看幫助選單與更多指令說明。</span>
                     </li>
@@ -133,8 +121,9 @@
             </div>
         </div>
     </section>
+    </main>
 
-    <footer class="footer" data-aos="fade-up">
+    <footer class="footer">
         <div class="container">
             <div class="footer-meta">
                 <p class="copyright">&copy;
@@ -149,6 +138,7 @@
     </footer>
     <script defer src="/js/update-time.js"></script>
     <script defer src="/js/reveal.js"></script>
+    <script type="module" src="/js/page-stage.mjs"></script>
 </body>
 
 </html>
