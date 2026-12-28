@@ -2,7 +2,8 @@ import { getBirthdayState } from './birthday.mjs';
 import { createStage } from './film-stage.mjs';
 import { skyAt, sunHeight } from './sky.mjs';
 import { easeWeather, watchWeather, weatherNow } from './weather.mjs';
-import { artOf, desktop, numeral, picture, together } from './gem-art.mjs';
+import { sceneOf } from './works.mjs';
+import { artOf, numeral, reflection, together } from './gem-art.mjs';
 import { colourText, paint } from './ink.mjs';
 import { ageNow, begin, cheer, eveningOf, ignite } from './party.mjs';
 
@@ -14,11 +15,11 @@ const OPENING = 2.8;
 const QUICK = .55;
 const SNAP = .3;
 const WORKS = [
-    { target: '.work:nth-of-type(1)', art: picture('/images/works/face-globe.jpg', 375) },
-    { target: '.work:nth-of-type(2)', art: picture('/images/works/face-player.jpg', 345) },
-    { target: '.work:nth-of-type(3)', art: desktop('/images/works/face-window.jpg', 375) },
-    { target: '.work:nth-of-type(4)', art: picture('/images/works/face-nfc.jpg', 345) },
-];
+    { middle: 0, breadth: 1.08, tall: 345 },
+    { middle: -.02, breadth: 1.34, tall: 248 },
+    { middle: .08, breadth: 1.32, tall: 262 },
+    { middle: .04, breadth: 1.24, tall: 262 },
+].map((frame, i) => ({ target: `.work:nth-of-type(${i + 1})`, art: reflection(i, () => sceneOf(i), frame) }));
 const REACH = 16;
 const LINGER = 160;
 const SUBJECTS = '.skill-card, .work, .team-card, .event-card, .friend-card';
@@ -176,7 +177,8 @@ let turn = 0;
 let turning = false;
 let engraved = null;
 let redraw = null;
-let engravedSecond = 0;
+let engravedAt = 0;
+let clean = 0;
 let wanted = null;
 let wantedFor = 0;
 let busy = false;
@@ -650,12 +652,11 @@ function mark(subject) {
     marked?.classList.add('is-mirrored');
 }
 
-const secondNow = () => Math.ceil(Date.now() / 1000);
-
-function keepCounting() {
-    if (!redraw || busy || turning || secondNow() === engravedSecond) return;
-    engravedSecond = secondNow();
-    stage.engrave(slot, redraw);
+function keepLive() {
+    const now = performance.now();
+    if (!redraw || busy || now - engravedAt < (reducedMotion.matches ? 900 : 30)) return;
+    engravedAt = now;
+    stage.engrave(turning ? 1 - slot : slot, redraw);
 }
 
 async function engrave(art) {
@@ -664,7 +665,7 @@ async function engrave(art) {
         const draw = await art.draw();
         stage.engrave(1 - slot, draw);
         redraw = art.live ? draw : null;
-        engravedSecond = secondNow();
+        engravedAt = performance.now();
         turning = true;
     } catch (error) {
         console.error(error);
@@ -691,9 +692,10 @@ function showPlace(delta) {
     const hurried = !wanted || wanted.key === engraved?.key ? 1 : 3;
     if (turning) turn += delta * hurried / (pointed || party.count ? SNAP : QUICK);
     if (turn >= 1) finishTurn();
-    if (art && lit > .01) keepCounting();
+    if (art && lit > .01) keepLive();
     lit = lerp(lit, engraved && art && (!atTop() || celebrating && engraved.key.startsWith('numeral')) && (posterLayout.matches || upright.matches) ? celebrating ? ETCHED : 1 : 0, 1 - Math.exp(-delta * 2.2));
     bright = lerp(bright, brightnessHere(), 1 - Math.exp(-delta * 7));
+    clean = lerp(clean, engraved?.live ? 1 : 0, 1 - Math.exp(-delta * 7));
     return [slot, clamp(turn), lit, bright];
 }
 
@@ -714,8 +716,8 @@ function drawStill() {
     if (!stage) return;
     resizeStage();
     followBirthday();
-    if (artHere()) keepCounting();
-    stage.render({ ...frameFor(scrollView()), party: 0, show: [slot, 0, engraved && artHere() && (!atTop() || partyArt()) && (posterLayout.matches || upright.matches) ? partyArt() ? ETCHED : 1 : 0, brightnessHere()] }, 16);
+    if (artHere()) keepLive();
+    stage.render({ ...frameFor(scrollView()), party: 0, clean: engraved?.live ? 1 : 0, show: [slot, 0, engraved && artHere() && (!atTop() || partyArt()) && (posterLayout.matches || upright.matches) ? partyArt() ? ETCHED : 1 : 0, brightnessHere()] }, 16);
     showStillPlace();
     revealStage();
 }
@@ -742,6 +744,7 @@ function tick(now) {
     view.core += pulse * .75;
     view.eye = [view.eye[0] + pointer.easedX * .35, view.eye[1] - pointer.easedY * .15, view.eye[2]];
     view.show = showPlace(delta);
+    view.clean = clean;
     celebrate(view);
     blow(delta);
     stage.render(view, time);

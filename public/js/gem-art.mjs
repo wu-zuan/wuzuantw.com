@@ -1,12 +1,9 @@
-import { getBirthdayState } from './birthday.mjs';
-
 const CENTER = [200, 202];
 const HULL = [[181, -7], [290, 72], [404, 183], [358, 296], [246, 404], [172, 402], [92, 328], [-8, 214], [87, 70]];
 const FEW = {
     2: { size: 176, seats: [[108, 212], [290, 212]] },
     4: { size: 184, seats: [[196, 88], [98, 212], [290, 212], [196, 330]] },
 };
-const COUNT = { x: 302, y: 261, slope: .085, size: 22, colour: '#b8fff6' };
 const cache = new Map();
 
 function load(source) {
@@ -76,25 +73,16 @@ export function picture(source, width, height = width) {
     } };
 }
 
-function countDown(pen) {
-    const { isBirthday, days, ...rest } = getBirthdayState();
-    const time = [rest.hours, rest.minutes, rest.seconds].map(value => String(value).padStart(2, '0')).join(':');
-    pen.save();
-    pen.transform(1, COUNT.slope, 0, 1, COUNT.x, COUNT.y);
-    pen.font = `700 ${COUNT.size}px "Wuzuan Ink"`;
-    pen.textAlign = 'center';
-    pen.fillStyle = COUNT.colour;
-    (isBirthday ? ['生日快樂！'] : [`${days} 天`, time]).forEach((line, i) => pen.fillText(line, 0, i * COUNT.size));
-    pen.restore();
-}
-
-export function desktop(source, width) {
-    return { key: source, span: width, live: true, draw: async () => {
-        const [image] = await Promise.all([load(source), document.fonts.load('700 28px "Wuzuan Ink"', '0123456789:天生日快樂！')]);
-        return pen => {
-            place(pen, image, width, width);
-            countDown(pen);
-        };
+export function reflection(key, sceneNow, { middle, breadth, tall }) {
+    return { key: `reflection:${key}`, span: breadth * tall, live: true, draw: async () => pen => {
+        const scene = sceneNow();
+        if (!scene?.width) return;
+        const { width, height } = scene;
+        const part = Math.min(width, breadth * height);
+        const from = Math.min(width - part, Math.max(0, width / 2 + middle * height - part / 2));
+        const across = part / height * tall;
+        pen.imageSmoothingQuality = 'high';
+        pen.drawImage(scene, from, 0, part, height, CENTER[0] - across / 2, CENTER[1] - tall / 2, across, tall);
     } };
 }
 
@@ -102,8 +90,6 @@ export function numeral(number) {
     return { key: `numeral:${number}`, span: 300, draw: async () => {
         await document.fonts.load('700 190px "Wuzuan Ink"', '0123456789');
         return pen => {
-            pen.fillStyle = '#000';
-            pen.fillRect(0, 0, 400, 400);
             pen.font = '700 190px "Wuzuan Ink"';
             pen.textAlign = 'center';
             const { actualBoundingBoxAscent: above, actualBoundingBoxDescent: below } = pen.measureText(number);

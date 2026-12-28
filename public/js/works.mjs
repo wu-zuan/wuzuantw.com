@@ -174,6 +174,8 @@ const works = [...document.querySelectorAll('.work-scene')].map((canvas, i) => (
     paint: painters[canvas.dataset.scene],
     time: 5 + i * 3,
     age: 0,
+    twin: document.createElement('canvas'),
+    twinAt: -Infinity,
 }));
 
 function fit({ canvas }) {
@@ -183,13 +185,29 @@ function fit({ canvas }) {
 }
 
 function draw(work) {
-    const { canvas, pen, paint, time, age } = work;
-    if (!canvas.clientWidth) return;
+    const { canvas, pen, time, age } = work;
+    if (canvas.clientWidth) paintOn(pen, work, time, reducedMotion.matches ? 1 : 1 - (1 - clamp(age / ENTRANCE)) ** 3);
+}
+
+export function sceneOf(index) {
+    const work = works[index];
+    const { canvas, twin } = work;
+    if (!canvas.clientWidth) return null;
+    if (active.has(work) && (reducedMotion.matches || work.age >= ENTRANCE)) return canvas;
+    if (performance.now() - work.twinAt < 1000) return twin;
+    work.twinAt = performance.now();
+    twin.width = canvas.width;
+    twin.height = canvas.height;
+    paintOn(twin.getContext('2d'), work, work.time, 1);
+    return twin;
+}
+
+function paintOn(pen, { canvas, paint }, time, enter) {
     pen.setTransform(canvas.width / canvas.clientWidth, 0, 0, canvas.height / canvas.clientHeight, 0, 0);
     pen.globalCompositeOperation = 'source-over';
     pen.clearRect(0, 0, canvas.clientWidth, canvas.clientHeight);
     pen.globalCompositeOperation = 'lighter';
-    paint(pen, canvas.clientWidth, canvas.clientHeight, time, reducedMotion.matches ? 1 : 1 - (1 - clamp(age / ENTRANCE)) ** 3);
+    paint(pen, canvas.clientWidth, canvas.clientHeight, time, enter);
 }
 
 function loop(now) {
@@ -228,7 +246,10 @@ const sizes = new ResizeObserver(entries => entries.forEach(({ target }) => {
     draw(work);
 }));
 
-whenReady(() => works.forEach(draw));
+whenReady(() => works.forEach(work => {
+    work.twinAt = -Infinity;
+    draw(work);
+}));
 works.forEach(({ canvas }) => {
     canvas.hidden = !available;
     watcher.observe(canvas);

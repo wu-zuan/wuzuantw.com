@@ -29,7 +29,7 @@ uniform vec4 uShardSlab[${SHARDS * SLABS}];
 uniform sampler2D uProfile, uPortrait, uOutline, uGlyphs, uWorks, uFaceMap, uFire;
 uniform vec4 uShow;
 uniform vec4 uName;
-uniform float uTall, uParty;
+uniform float uTall, uParty, uClean;
 uniform vec3 uField;
 uniform float uDust;
 uniform vec3 uTintA, uTintB;
@@ -251,11 +251,11 @@ vec3 gemPaint(vec3 p) {
     float order = .08 + .84 * fract(face * .618);
     float work = uShow.y > order ? 1.0 - uShow.x : uShow.x;
     float turning = smoothstep(.14, 0.0, abs(uShow.y - order)) * step(.001, uShow.y);
-    vec2 bend = (vec2(fract(face * .37), fract(face * .73)) - .5) * (9.0 + 90.0 * turning);
+    vec2 bend = (vec2(fract(face * .37), fract(face * .73)) - .5) * (9.0 - 9.0 * uClean + 90.0 * turning);
     vec2 cell = clamp((at + bend - vec2(56.0, 36.0)) / 400.0, .004, .996);
     vec3 shown = develop(texture(uWorks, vec2((work + cell.x) * .5, cell.y)).rgb);
-    paint *= mix(1.0, .34, uShow.z);
-    paint += shown * uShow.z * uShow.w * (1.0 - .5 * turning);
+    paint *= mix(1.0, mix(.34, .1, uClean), uShow.z);
+    paint += shown * (1.0 + .6 * uClean) * uShow.z * uShow.w * (1.0 - .5 * turning);
     return paint + vec3(.3, .5, .5) * (facet.g * .09 + turning * .2) * uShow.z;
 }
 
@@ -1114,17 +1114,16 @@ export function createStage(canvas, words) {
     gl.uniform1i(scene.at('uFire'), 6);
     let burn = null;
 
-    const blank = () => gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4));
-    bindTexture(gl, 4, blank);
     bindTexture(gl, 5, () => gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, drawFacets()));
+    bindTexture(gl, 4, () => gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1600, 800, 0, gl.RGBA, gl.UNSIGNED_BYTE, null));
     const sheet = document.createElement('canvas');
-    sheet.width = 1600;
-    sheet.height = 800;
+    sheet.width = sheet.height = 800;
     const pen = sheet.getContext('2d');
 
     function engrave(slot, draw) {
-        pen.setTransform(2, 0, 0, 2, slot * 800, 0);
-        pen.clearRect(0, 0, 400, 400);
+        pen.setTransform(2, 0, 0, 2, 0, 0);
+        pen.fillStyle = '#000';
+        pen.fillRect(0, 0, 400, 400);
         pen.save();
         pen.beginPath();
         pen.rect(0, 0, 400, 400);
@@ -1132,7 +1131,7 @@ export function createStage(canvas, words) {
         draw(pen);
         pen.restore();
         gl.activeTexture(gl.TEXTURE4);
-        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, sheet);
+        gl.texSubImage2D(gl.TEXTURE_2D, 0, slot * 800, 0, gl.RGBA, gl.UNSIGNED_BYTE, sheet);
         gl.generateMipmap(gl.TEXTURE_2D);
         gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
     }
@@ -1257,6 +1256,7 @@ export function createStage(canvas, words) {
         gl.uniform1f(scene.at('uTall'), tall);
         gl.uniform1f(scene.at('uParty'), burn ? view.party : 0);
         gl.uniform4fv(scene.at('uShow'), view.show);
+        gl.uniform1f(scene.at('uClean'), view.clean ?? 0);
         gl.disable(gl.BLEND);
         gl.drawArrays(gl.TRIANGLES, 0, 3);
 
