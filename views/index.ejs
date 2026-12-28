@@ -16,7 +16,14 @@
     <meta property="og:image" content="https://wuzuantw.com/images/wuzuan.png">
     <meta property="og:image:alt" content="吳鑽 (Wuzuan) 的個人網站">
     <%- include('partials/ink-font-links') %>
+    <link rel="preload" href="/weather.json" as="fetch" crossorigin>
+    <link rel="preload" href="/images/wuzuan-film.jpg" as="image">
     <link rel="stylesheet" href="/css/style.css">
+    <script>
+        try {
+            if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('is-opening');
+        } catch {}
+    </script>
     <script type="application/ld+json">
     {
       "@context": "https://schema.org",
@@ -40,9 +47,8 @@
     </script>
 </head>
 
-<body>
-    <div class="background-animation"></div>
-
+<body class="film-page">
+    <div class="film-stage" aria-hidden="true"><canvas></canvas></div>
     <nav class="navbar">
         <div class="container">
             <a href="/" class="logo" aria-label="Wuzuan 首頁"><img class="brand-wordmark" src="/images/identity/wuzuan-wordmark.svg" alt="Wuzuan" width="126" height="42" fetchpriority="high"><img class="brand-spark" src="/images/identity/spark.svg" alt="" width="21" height="21"></a>
@@ -67,19 +73,25 @@
 
     <main>
     <header id="about" class="hero">
-        <div class="container hero-content">
-            <div class="hero-text">
-                <span class="greeting">Hello, I'm</span>
-                <h1><span class="sr-only">吳鑽 (Wuzuan)</span><img class="name-lettering" src="/images/identity/wuzuan-name.svg" alt="" width="252" height="130"><span class="hero-signature"><img class="hero-wordmark" src="/images/identity/wuzuan-wordmark.svg" alt="" width="345" height="106" fetchpriority="high"></span></h1>
+        <h1 class="hero-name"><span class="sr-only">吳鑽 (Wuzuan)</span><span class="hero-glyph" aria-hidden="true"></span><span class="hero-glyph" aria-hidden="true"></span></h1>
+        <div class="hero-credits">
+            <div class="hero-bio">
+                <p class="real-name">陳威森 <span>網名吳鑽</span></p>
+                <p class="claim"><b data-age>15</b> 歲，鑽石託管創始人。<br>從 2020 年做到現在。</p>
                 <p class="subtitle">
                     <span class="highlight">2011</span> 年生 •
                     <span class="highlight">金牛座</span> •
                     <span class="highlight">INTP</span>
                 </p>
-                <p class="description">
-                    熱愛 Node.js 與 Discord Bot 開發。<br>
-                    專注於創造高效、穩定的網路服務。
-                </p>
+            </div>
+            <div class="hero-side">
+                <p class="weather" hidden>桃園 <strong></strong> <span></span> <time></time></p>
+                <dl class="readings" hidden>
+                    <div><dt>濕度</dt><dd data-reading="humidity"></dd></div>
+                    <div><dt>風 km/h</dt><dd data-reading="wind"></dd></div>
+                    <div><dt>氣壓 hPa</dt><dd data-reading="pressure"></dd></div>
+                    <div><dt>太陽高度</dt><dd data-reading="sun"></dd></div>
+                </dl>
                 <div class="countdown-container" data-birthday="04/27">
                     <button class="countdown-trigger" id="birthday-toggle" type="button" aria-expanded="false" aria-controls="birthday-details" aria-describedby="countdown-hint" disabled>
                         <span class="countdown-heading" id="countdown-heading"><span class="birthday-pulse" aria-hidden="true"></span><span data-birthday-heading>距離生日還有：</span></span>
@@ -105,13 +117,18 @@
                     <a href="#portfolio" class="btn btn-secondary">查看作品</a>
                 </div>
             </div>
+        </div>
+    </header>
 
-            <div class="hero-image">
+    <section id="skills" class="section">
+        <div class="container section-grid">
+            <header class="section-head" data-aos="fade-up"><h2>技能與語言</h2><p>Things I build with</p></header>
+            <div class="skills-body">
                 <div class="laptop-container">
                     <div class="laptop">
                         <div class="laptop-lid">
                             <div class="laptop-screen">
-                                <video data-src="/images/other/btop.mp4" poster="/images/other/btop-poster.webp" preload="none" loop muted playsinline class="btop-gif" data-defer-video
+                                <video data-src="/images/other/btop.mp4" poster="/images/other/btop-poster.webp" preload="none" loop muted playsinline class="btop-gif"
                                     draggable="false"></video>
                             </div>
                         </div>
@@ -123,154 +140,148 @@
                         </div>
                     </div>
                 </div>
-            </div>
-        </div>
-    </header>
-
-    <section id="skills" class="section">
-        <div class="container">
-            <h2 class="section-title" data-aos="fade-up"><span class="section-note" aria-hidden="true">Things I build with</span>技能與語言</h2>
             <div class="skills-grid">
                 <a href="https://nodejs.org/en" target="_blank" rel="noopener noreferrer" class="skill-card"
-                    title="Node.js" data-aos="zoom-in">
+                    title="Node.js" data-aos="fade-up">
                     <%- include('partials/icon', { name: 'node' }) %>
                     <span>Node.js</span>
                 </a>
                 <a href="https://www.python.org/" target="_blank" rel="noopener noreferrer" class="skill-card"
-                    title="Python" data-aos="zoom-in">
+                    title="Python" data-aos="fade-up">
                     <%- include('partials/icon', { name: 'python' }) %>
                     <span>Python</span>
                 </a>
                 <a href="https://go.dev/" target="_blank" rel="noopener noreferrer" class="skill-card" title="Go"
-                    data-aos="zoom-in">
+                    data-aos="fade-up">
                     <%- include('partials/icon', { name: 'go' }) %>
                     <span>Go</span>
                 </a>
                 <a href="https://www.java.com/" target="_blank" rel="noopener noreferrer" class="skill-card"
-                    title="Java" data-aos="zoom-in">
+                    title="Java" data-aos="fade-up">
                     <%- include('partials/icon', { name: 'java' }) %>
                     <span>Java</span>
                 </a>
                 <a href="https://developer.mozilla.org/docs/Web/HTML" target="_blank" rel="noopener noreferrer"
-                    class="skill-card" title="HTML" data-aos="zoom-in">
+                    class="skill-card" title="HTML" data-aos="fade-up">
                     <%- include('partials/icon', { name: 'html' }) %>
                     <span>HTML</span>
                 </a>
                 <a href="https://www.php.net/" target="_blank" rel="noopener noreferrer" class="skill-card" title="PHP"
-                    data-aos="zoom-in">
+                    data-aos="fade-up">
                     <%- include('partials/icon', { name: 'php' }) %>
                     <span>PHP</span>
                 </a>
                 <a href="https://www.typescriptlang.org/" target="_blank" rel="noopener noreferrer" class="skill-card"
-                    title="TypeScript" data-aos="zoom-in">
+                    title="TypeScript" data-aos="fade-up">
                     <%- include('partials/icon', { name: 'typescript' }) %>
                     <span>TypeScript</span>
                 </a>
                 <a href="https://reactjs.org/" target="_blank" rel="noopener noreferrer" class="skill-card"
-                    title="React" data-aos="zoom-in">
+                    title="React" data-aos="fade-up">
                     <%- include('partials/icon', { name: 'react' }) %>
                     <span>React</span>
                 </a>
                 <a href="https://developer.mozilla.org/docs/Web/CSS" target="_blank" rel="noopener noreferrer"
-                    class="skill-card" title="CSS3" data-aos="zoom-in">
+                    class="skill-card" title="CSS3" data-aos="fade-up">
                     <%- include('partials/icon', { name: 'css' }) %>
                     <span>CSS3</span>
                 </a>
                 <a href="https://en.cppreference.com/w/c" target="_blank" rel="noopener noreferrer" class="skill-card"
-                    title="C" data-aos="zoom-in">
+                    title="C" data-aos="fade-up">
                     <%- include('partials/icon', { name: 'c' }) %>
                     <span>C</span>
                 </a>
                 <a href="https://isocpp.org/" target="_blank" rel="noopener noreferrer" class="skill-card" title="C++"
-                    data-aos="zoom-in">
+                    data-aos="fade-up">
                     <%- include('partials/icon', { name: 'cplusplus' }) %>
                     <span>C++</span>
                 </a>
+                <a href="https://www.rust-lang.org/" target="_blank" rel="noopener noreferrer" class="skill-card" title="Rust"
+                    data-aos="fade-up">
+                    <%- include('partials/icon', { name: 'rust' }) %>
+                    <span>Rust</span>
+                </a>
             </div>
         </div>
+            </div>
     </section>
 
-    <section id="portfolio" class="section projects-section portfolio-flow">
-        <div class="project-scroll-stage">
-            <div class="projects-heading">
-                <div>
-                    <span class="section-kicker">Selected work · 17 repositories</span>
-                    <h2>作品</h2>
-                </div>
-            </div>
-
-            <div class="project-viewport">
-            <div class="project-map editorial-project-map" aria-label="作品索引">
-
-                <div class="project-lane" data-lane="independent">
-                    <div class="lane-label"><span>branch / 01</span><strong>自主開發</strong><small>6 projects</small></div>
-                    <div class="lane-track">
-                        <a class="project-node project-item" data-category="independent" href="https://github.com/wu-zuan/wuzuantw.com" target="_blank" rel="noopener noreferrer"><span class="node-dot"></span><small>01 · EJS / EXPRESS</small><strong>自介網站</strong><em>個人網站與靜態建置流程</em><b><%- include('partials/icon', { name: 'arrow-up-right' }) %></b></a>
-                        <a class="project-node project-item" data-category="independent" href="https://github.com/wu-zuan/gbping" target="_blank" rel="noopener noreferrer"><span class="node-dot"></span><small>02 · EJS / SOCKET.IO</small><strong>全球網路延遲監測</strong><em>60+ 節點、雙引擎即時測速</em><b><%- include('partials/icon', { name: 'arrow-up-right' }) %></b></a>
-                        <a class="project-node project-item" data-category="independent" href="https://github.com/wu-zuan/WinMTR" target="_blank" rel="noopener noreferrer"><span class="node-dot"></span><small>03 · C++</small><strong>鑽石託管 WinMTR</strong><em>IPv6 與 Unicode 客製維護版</em><b><%- include('partials/icon', { name: 'arrow-up-right' }) %></b></a>
-                        <a class="project-node project-item" data-category="independent" href="https://github.com/wu-zuan/discord-rpc-custom" target="_blank" rel="noopener noreferrer"><span class="node-dot"></span><small>04 · JAVASCRIPT</small><strong>Discord User RPC</strong><em>即時預覽與加密 Token</em><b><%- include('partials/icon', { name: 'arrow-up-right' }) %></b></a>
-                        <a class="project-node project-item" data-category="independent" href="https://github.com/wu-zuan/Windows-Graphics-Capture" target="_blank" rel="noopener noreferrer"><span class="node-dot"></span><small>05 · ELECTRON</small><strong>Windows 隱藏式窗</strong><em>視窗擷取排除技術實驗</em><b><%- include('partials/icon', { name: 'arrow-up-right' }) %></b></a>
-                        <a class="project-node project-item" data-category="independent" href="https://github.com/wu-zuan/ubuntu" target="_blank" rel="noopener noreferrer"><span class="node-dot"></span><small>06 · UBUNTU</small><strong>Ubuntu 指令教學</strong><em>Linux 初學者快速手冊</em><b><%- include('partials/icon', { name: 'arrow-up-right' }) %></b></a>
+    <section id="portfolio" class="section projects-section">
+        <div class="container section-grid">
+            <header class="section-head" data-aos="fade-up"><h2>作品</h2><p>Selected work · 17 repositories</p></header>
+            <div class="works">
+                <% [
+                    { scene: 'globe', repo: 'wu-zuan/gbping', name: '全球網路延遲監測', about: '60+ 節點、雙引擎即時測速', tech: 'EJS / Socket.IO', kind: '自主開發' },
+                    { scene: 'sound', repo: 'wu-zuan/NeonWaveMusicPlayer', name: 'NeonWave Player', about: '8D 音效、歌詞與 Listening Party', tech: 'Tauri / React', kind: 'AI 協作' },
+                    { scene: 'window', repo: 'wu-zuan/Windows-Graphics-Capture', name: 'Windows 隱藏式窗', about: '視窗擷取排除技術實驗', tech: 'Electron', kind: '自主開發' },
+                    { scene: 'field', repo: 'wu-zuan/nfc-dark-toolkit', name: 'NFC Dark Toolkit', about: 'Android NFC 讀寫工具', tech: 'Kotlin', kind: 'AI 協作' },
+                ].forEach(work => { %>
+                <a class="work" data-scene="<%= work.scene %>" href="https://github.com/<%= work.repo %>" target="_blank" rel="noopener noreferrer">
+                    <canvas class="work-scene" data-scene="<%= work.scene %>" aria-hidden="true"></canvas>
+                    <div class="work-caption" data-aos="fade-up">
+                        <h3><%= work.name %></h3>
+                        <p><%= work.about %></p>
+                        <small><%= work.kind %> · <%= work.tech %></small>
+                        <%- include('partials/icon', { name: 'arrow-up-right' }) %>
                     </div>
-                </div>
+                </a>
+                <% }) %>
 
-                <div class="project-lane" data-lane="ai">
-                    <div class="lane-label"><span>branch / 02</span><strong>AI 協作</strong><small>5 projects</small></div>
-                    <div class="lane-track">
-                        <a class="project-node project-item" data-category="ai" href="https://github.com/wu-zuan/NeonWaveMusicPlayer" target="_blank" rel="noopener noreferrer"><span class="node-dot"></span><small>07 · TAURI / REACT</small><strong>NeonWave Player</strong><em>8D 音效、歌詞與 Listening Party</em><b><%- include('partials/icon', { name: 'arrow-up-right' }) %></b></a>
-                        <a class="project-node project-item" data-category="ai" href="https://github.com/wu-zuan/discord-user-data" target="_blank" rel="noopener noreferrer"><span class="node-dot"></span><small>08 · TYPESCRIPT</small><strong>Social Lens</strong><em>本機優先的社群資料分析</em><b><%- include('partials/icon', { name: 'arrow-up-right' }) %></b></a>
-                        <a class="project-node project-item" data-category="ai" href="https://github.com/wu-zuan/Mail-for-Discord" target="_blank" rel="noopener noreferrer"><span class="node-dot"></span><small>09 · NODE.JS</small><strong>Mail → Discord</strong><em>新信通知與遠端已讀</em><b><%- include('partials/icon', { name: 'arrow-up-right' }) %></b></a>
-                        <a class="project-node project-item" data-category="ai" href="https://github.com/wu-zuan/minecraftinstall" target="_blank" rel="noopener noreferrer"><span class="node-dot"></span><small>10 · JAVASCRIPT</small><strong>Minecraft 安裝器</strong><em>三步驟完成伺服器安裝</em><b><%- include('partials/icon', { name: 'arrow-up-right' }) %></b></a>
-                        <a class="project-node project-item" data-category="ai" href="https://github.com/wu-zuan/nfc-dark-toolkit" target="_blank" rel="noopener noreferrer"><span class="node-dot"></span><small>11 · KOTLIN</small><strong>NFC Dark Toolkit</strong><em>Android NFC 讀寫工具</em><b><%- include('partials/icon', { name: 'arrow-up-right' }) %></b></a>
+                <div class="credits">
+                    <% [
+                        { kind: '自主開發', works: [
+                            { repo: 'wu-zuan/wuzuantw.com', name: '自介網站', about: '個人網站與靜態建置流程', tech: 'EJS / Express' },
+                            { repo: 'wu-zuan/WinMTR', name: '鑽石託管 WinMTR', about: 'IPv6 與 Unicode 客製維護版', tech: 'C++' },
+                            { repo: 'wu-zuan/discord-rpc-custom', name: 'Discord User RPC', about: '即時預覽與加密 Token', tech: 'JavaScript' },
+                            { repo: 'wu-zuan/ubuntu', name: 'Ubuntu 指令教學', about: 'Linux 初學者快速手冊', tech: 'Ubuntu' },
+                        ] },
+                        { kind: 'AI 協作', works: [
+                            { repo: 'wu-zuan/discord-user-data', name: 'Social Lens', about: '本機優先的社群資料分析', tech: 'TypeScript' },
+                            { repo: 'wu-zuan/Mail-for-Discord', name: 'Mail → Discord', about: '新信通知與遠端已讀', tech: 'Node.js' },
+                            { repo: 'wu-zuan/minecraftinstall', name: 'Minecraft 安裝器', about: '三步驟完成伺服器安裝', tech: 'JavaScript' },
+                        ] },
+                        { kind: '專案協作', works: [
+                            { repo: 'GameTec-live/ChameleonUltraGUI', name: 'ChameleonUltraGUI', about: '跨平台裝置圖形介面', tech: 'Flutter' },
+                            { repo: 'pelican/panel', name: 'Pelican Panel', about: '遊戲伺服器管理面板', tech: 'PHP' },
+                            { repo: 'PGpenguin72/sso.pg72.tw', name: 'PGSSO / PGID', about: 'OAuth 2.1 與 Passkey 身分服務', tech: 'TypeScript' },
+                            { repo: 'pelican-eggs/minecraft', name: 'Pelican Eggs', about: 'Minecraft 伺服器啟動配置', tech: 'Config' },
+                            { repo: 'ollama/ollama', name: 'Ollama', about: '本機大型語言模型工具', tech: 'Go' },
+                        ] },
+                        { kind: '客製分支', works: [
+                            { repo: 'wu-zuan/Purpur', name: '客製 Purpur 核心', about: 'Minecraft 伺服器客製版本', tech: 'Java' },
+                        ] },
+                    ].forEach(group => { %>
+                    <div class="credit-group" data-aos="fade-up">
+                        <h3><%= group.kind %></h3>
+                        <ul>
+                            <% group.works.forEach(work => { %>
+                            <li><a href="https://github.com/<%= work.repo %>" target="_blank" rel="noopener noreferrer"><strong><%= work.name %></strong><span><%= work.about %></span><small><%= work.tech %></small></a></li>
+                            <% }) %>
+                        </ul>
                     </div>
+                    <% }) %>
+                    <a class="credits-more" href="https://github.com/wu-zuan?tab=repositories" target="_blank" rel="noopener noreferrer">GitHub <%- include('partials/icon', { name: 'arrow-up-right' }) %></a>
                 </div>
-
-                <div class="project-lane" data-lane="contribution">
-                    <div class="lane-label"><span>branch / 03</span><strong>專案協作</strong><small>5 projects</small></div>
-                    <div class="lane-track">
-                        <a class="project-node project-item" data-category="contribution" href="https://github.com/GameTec-live/ChameleonUltraGUI" target="_blank" rel="noopener noreferrer"><span class="node-dot"></span><small>12 · FLUTTER</small><strong>ChameleonUltraGUI</strong><em>跨平台裝置圖形介面</em><b><%- include('partials/icon', { name: 'arrow-up-right' }) %></b></a>
-                        <a class="project-node project-item" data-category="contribution" href="https://github.com/pelican/panel" target="_blank" rel="noopener noreferrer"><span class="node-dot"></span><small>13 · PHP</small><strong>Pelican Panel</strong><em>遊戲伺服器管理面板</em><b><%- include('partials/icon', { name: 'arrow-up-right' }) %></b></a>
-                        <a class="project-node project-item" data-category="contribution" href="https://github.com/PGpenguin72/sso.pg72.tw" target="_blank" rel="noopener noreferrer"><span class="node-dot"></span><small>14 · TYPESCRIPT</small><strong>PGSSO / PGID</strong><em>OAuth 2.1 與 Passkey 身分服務</em><b><%- include('partials/icon', { name: 'arrow-up-right' }) %></b></a>
-                        <a class="project-node project-item" data-category="contribution" href="https://github.com/pelican-eggs/minecraft" target="_blank" rel="noopener noreferrer"><span class="node-dot"></span><small>15 · CONFIG</small><strong>Pelican Eggs</strong><em>Minecraft 伺服器啟動配置</em><b><%- include('partials/icon', { name: 'arrow-up-right' }) %></b></a>
-                        <a class="project-node project-item" data-category="contribution" href="https://github.com/ollama/ollama" target="_blank" rel="noopener noreferrer"><span class="node-dot"></span><small>16 · GO</small><strong>Ollama</strong><em>本機大型語言模型工具</em><b><%- include('partials/icon', { name: 'arrow-up-right' }) %></b></a>
-                    </div>
-                </div>
-
-                <div class="project-lane" data-lane="custom">
-                    <div class="lane-label"><span>branch / 04</span><strong>客製分支</strong><small>1 project</small></div>
-                    <div class="lane-track">
-                        <a class="project-node project-item" data-category="custom" href="https://github.com/wu-zuan/Purpur" target="_blank" rel="noopener noreferrer"><span class="node-dot"></span><small>17 · JAVA</small><strong>客製 Purpur 核心</strong><em>Minecraft 伺服器客製版本</em><b><%- include('partials/icon', { name: 'arrow-up-right' }) %></b></a>
-                        <span class="lane-head" aria-hidden="true">HEAD</span>
-                    </div>
-                </div>
-            </div>
-            </div>
-
-            <div class="project-scroll-footer">
-                <span class="project-scroll-count"><b>17</b><small> 個公開專案</small></span>
-                <span class="project-scroll-progress" aria-hidden="true"><i></i></span>
-                <span class="project-scroll-instruction">Selected work / GitHub repositories</span>
-                <a href="https://github.com/wu-zuan?tab=repositories" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
             </div>
         </div>
     </section>
 
     <section id="team" class="section">
-        <div class="container">
-            <h2 class="section-title" data-aos="fade-up"><span class="section-note" aria-hidden="true">Better together</span>團隊與組織</h2>
+        <div class="container section-grid">
+            <header class="section-head" data-aos="fade-up"><h2>團隊與組織</h2><p>Better together</p></header>
             <div class="team-grid">
-                <a href="https://diamondhost.tw/" target="_blank" class="team-card" data-aos="flip-left">
+                <a href="https://diamondhost.tw/" target="_blank" class="team-card" data-aos="fade-up">
                     <div class="team-logo">
-                        <img src="/images/team/diamond-host.webp" alt="鑽石託管" loading="lazy" decoding="async">
+                        <img src="/images/team/diamond-host-320.jpg" alt="鑽石託管" loading="lazy" decoding="async">
                     </div>
                     <div class="team-info">
                         <h3>鑽石託管</h3>
                         <p>創始人</p>
                     </div>
                 </a>
-                <a href="https://host.asteroid.tw/" target="_blank" class="team-card" data-aos="flip-left">
+                <a href="https://host.asteroid.tw/" target="_blank" class="team-card" data-aos="fade-up">
                     <div class="team-logo">
-                        <img src="/images/team/asteroid-host.webp" alt="Asteroid Host" loading="lazy" decoding="async" width="48" height="48">
+                        <img src="/images/team/asteroid-host.svg" alt="Asteroid Host" loading="lazy" decoding="async" width="48" height="48">
                     </div>
                     <div class="team-info">
                         <h3>Asteroid Host</h3>
@@ -282,11 +293,11 @@
     </section>
 
     <section id="events" class="section">
-        <div class="container">
-            <h2 class="section-title" data-aos="fade-up"><span class="section-note" aria-hidden="true">Out in the world</span>參與活動</h2>
+        <div class="container section-grid">
+            <header class="section-head" data-aos="fade-up"><h2>參與活動</h2><p>Out in the world</p></header>
             <div class="events-grid">
-                <a href="https://devfest-taipei.gdg.tw/2026/" target="_blank" class="event-card" data-aos="zoom-in">
-                    <div class="event-logo">
+                <a href="https://devfest-taipei.gdg.tw/2026/" target="_blank" class="event-card" style="--hue: #7fb2ff" data-aos="fade-up">
+                    <div class="event-logo logo-contain">
                         <img src="/images/events/2026/DevFest.webp" alt="DevFest Taipei 2026" loading="lazy" decoding="async">
                     </div>
                     <div class="event-info">
@@ -294,7 +305,7 @@
                         <span class="event-role">議程組</span>
                     </div>
                 </a>
-                <a href="https://hitcon.org/2026/CyberRangexCTF/" target="_blank" class="event-card" data-aos="zoom-in">
+                <a href="https://hitcon.org/2026/CyberRangexCTF/" target="_blank" class="event-card" style="--hue: #7ce8d2" data-aos="fade-up">
                     <div class="event-logo logo-contain">
                         <img src="/images/events/2026/CyberRangexCTF.svg" alt="HITCON CR × CTF 2026"
                             loading="lazy" decoding="async">
@@ -304,7 +315,7 @@
                         <span class="event-role">場務組</span>
                     </div>
                 </a>
-                <a href="https://tw.pycon.org/2026/" target="_blank" class="event-card" data-aos="zoom-in">
+                <a href="https://tw.pycon.org/2026/" target="_blank" class="event-card" style="--hue: #a9b4ff" data-aos="fade-up">
                     <div class="event-logo logo-contain pycon-2026-logo">
                         <img src="/images/events/2026/PYCON.webp" alt="PyCon 2026" loading="lazy"
                             decoding="async">
@@ -314,9 +325,9 @@
                         <span class="event-role">場務組</span>
                     </div>
                 </a>
-                <a href="https://www.futuremode.xyz/" target="_blank" class="event-card" data-aos="zoom-in">
+                <a href="https://www.futuremode.xyz/" target="_blank" class="event-card" style="--hue: #f2ede4" data-aos="fade-up">
                     <div class="event-logo logo-contain">
-                        <img src="/images/events/2026/FutureMode.webp" alt="FutureMode 2026" loading="lazy"
+                        <img src="/images/events/2026/FutureMode-400.png" alt="FutureMode 2026" loading="lazy"
                             decoding="async">
                     </div>
                     <div class="event-info">
@@ -324,7 +335,7 @@
                         <span class="event-role">黑客松</span>
                     </div>
                 </a>
-                <a href="https://hitcon.org/2026/" target="_blank" class="event-card" data-aos="zoom-in">
+                <a href="https://hitcon.org/2026/" target="_blank" class="event-card" style="--hue: #f07cf0" data-aos="fade-up">
                     <div class="event-logo hitcon-2026-logo">
                         <img src="/images/events/2026/HITCON.svg" alt="HITCON 2026" loading="lazy" decoding="async">
                     </div>
@@ -333,7 +344,7 @@
                         <span class="event-role">會眾</span>
                     </div>
                 </a>
-                <a href="https://coscup.org/2026/" target="_blank" class="event-card" data-aos="zoom-in">
+                <a href="https://coscup.org/2026/" target="_blank" class="event-card" style="--hue: #7fdc7a" data-aos="fade-up">
                     <div class="event-logo logo-contain">
                         <img src="/images/events/2026/COSCUP.svg" alt="COSCUP 2026" loading="lazy" decoding="async">
                     </div>
@@ -342,11 +353,11 @@
                         <span class="event-role">場務組</span>
                     </div>
                 </a>
-                <a href="https://www.computextaipei.com.tw/zh-tw/index.html" target="_blank" class="event-card"
-                    data-aos="zoom-in">
+                <a href="https://www.computextaipei.com.tw/zh-tw/index.html" target="_blank" class="event-card" style="--hue: #ff7cc0"
+                    data-aos="fade-up">
                     <div class="event-logo">
-                        <video loop muted playsinline preload="none" poster="/images/events/2026/Computex-poster.webp"
-                            data-src="/images/events/2026/Computex.mp4" data-play-on-hover
+                        <video loop muted playsinline preload="none" poster="/images/events/2026/Computex-kv-poster.jpg"
+                            data-src="/images/events/2026/Computex-kv.mp4" data-play-on-hover
                             alt="Computex 2026">
                         </video>
                     </div>
@@ -355,7 +366,7 @@
                         <span class="event-role">專業人士</span>
                     </div>
                 </a>
-                <a href="https://summit.g0v.tw/2026/" target="_blank" class="event-card" data-aos="zoom-in">
+                <a href="https://summit.g0v.tw/2026/" target="_blank" class="event-card" style="--hue: #ff8272" data-aos="fade-up">
                     <div class="event-logo logo-contain">
                         <img src="/images/events/2026/g0v.svg" alt="g0v Summit 2026" loading="lazy" decoding="async">
                     </div>
@@ -364,26 +375,26 @@
                         <span class="event-role">會眾</span>
                     </div>
                 </a>
-                <a href="https://cybersec.ithome.com.tw/2026/" target="_blank" class="event-card" data-aos="zoom-in">
-                    <div class="event-logo">
-                        <img src="/images/events/2026/Cybersec.webp" alt="Cybersec 2026" loading="lazy" decoding="async">
+                <a href="https://cybersec.ithome.com.tw/2026/" target="_blank" class="event-card" style="--hue: #5fd0ff" data-aos="fade-up">
+                    <div class="event-logo cybersec-2026-logo">
+                        <img src="/images/events/2026/Cybersec-kv.jpg" alt="Cybersec 2026" loading="lazy" decoding="async">
                     </div>
                     <div class="event-info">
                         <span class="event-name">Cybersec 2026</span>
                         <span class="event-role">參展者</span>
                     </div>
                 </a>
-                <a href="https://sitcon.org/2026/" target="_blank" class="event-card" data-aos="zoom-in">
-                    <div class="event-logo logo-contain">
-                        <img src="/images/events/2026/SITCON.webp" alt="SITCON 2026" loading="lazy" decoding="async">
+                <a href="https://sitcon.org/2026/" target="_blank" class="event-card" style="--hue: #ffcf66" data-aos="fade-up">
+                    <div class="event-logo logo-contain sitcon-2026-logo">
+                        <img src="/images/events/2026/SITCON-180.png" alt="SITCON 2026" loading="lazy" decoding="async">
                     </div>
                     <div class="event-info">
                         <span class="event-name">SITCON 2026</span>
                         <span class="event-role">會眾</span>
                     </div>
                 </a>
-                <a href="https://devfest-taipei.gdg.tw/2025/" target="_blank" class="event-card" data-aos="zoom-in">
-                    <div class="event-logo">
+                <a href="https://devfest-taipei.gdg.tw/2025/" target="_blank" class="event-card" style="--hue: #ff9dc0" data-aos="fade-up">
+                    <div class="event-logo logo-contain">
                         <img src="/images/events/2025/devfest-taipet.svg" alt="DevFest Taipei 2025" loading="lazy" decoding="async">
                     </div>
                     <div class="event-info">
@@ -391,8 +402,8 @@
                         <span class="event-role">會眾</span>
                     </div>
                 </a>
-                <a href="https://mopcon.org/2025/" target="_blank" class="event-card" data-aos="zoom-in">
-                    <div class="event-logo">
+                <a href="https://mopcon.org/2025/" target="_blank" class="event-card" style="--hue: #cfd6e4" data-aos="fade-up">
+                    <div class="event-logo logo-contain mopcon-2025-logo">
                         <img src="/images/events/2025/MOPCON.svg" alt="MOPCON 2025" loading="lazy" decoding="async">
                     </div>
                     <div class="event-info">
@@ -400,7 +411,7 @@
                         <span class="event-role">會眾</span>
                     </div>
                 </a>
-                <a href="https://ysyct.wda.gov.tw/" target="_blank" class="event-card" data-aos="zoom-in">
+                <a href="https://ysyct.wda.gov.tw/" target="_blank" class="event-card" style="--hue: #ffa06e" data-aos="fade-up">
                     <div class="event-logo logo-contain">
                         <img src="/images/events/2025/YS.webp" alt="YS 青年論壇 2025" loading="lazy" decoding="async">
                     </div>
@@ -409,7 +420,7 @@
                         <span class="event-role">聽眾</span>
                     </div>
                 </a>
-                <a href="https://hitcon.org/2025/" target="_blank" class="event-card" data-aos="zoom-in">
+                <a href="https://hitcon.org/2025/" target="_blank" class="event-card" style="--hue: #8794ff" data-aos="fade-up">
                     <div class="event-logo hitcon-2025-logo">
                         <img src="/images/events/2025/HITCON.svg" alt="HITCON 2025" loading="lazy" decoding="async">
                     </div>
@@ -418,7 +429,7 @@
                         <span class="event-role">會眾</span>
                     </div>
                 </a>
-                <a href="https://coscup.org/2025/" target="_blank" class="event-card" data-aos="zoom-in">
+                <a href="https://coscup.org/2025/" target="_blank" class="event-card" style="--hue: #7fdc7a" data-aos="fade-up">
                     <div class="event-logo logo-contain">
                         <img src="/images/events/2025/COSCUP.svg" alt="COSCUP 2025" loading="lazy" decoding="async">
                     </div>
@@ -433,10 +444,10 @@
     </section>
 
     <section id="friends" class="section">
-        <div class="container">
-            <h2 class="section-title" data-aos="fade-up"><span class="section-note" aria-hidden="true">Good company</span>友站連結</h2>
+        <div class="container section-grid">
+            <header class="section-head" data-aos="fade-up"><h2>友站連結</h2><p>Good company</p></header>
             <div class="friends-grid">
-                <a href="https://企.tw/" target="_blank" class="friend-card" data-aos="zoom-in">
+                <a href="https://企.tw/" target="_blank" class="friend-card" style="--hue: #ff9a8a" data-aos="fade-up">
                     <div class="friend-avatar">
                         <img src="/images/friends/Cheerawa.webp" alt="Cheerawa" loading="lazy" decoding="async">
                     </div>
@@ -445,7 +456,7 @@
                         <span class="friend-name-zh">企鵝</span>
                     </div>
                 </a>
-                <a href="https://sange.ge" target="_blank" class="friend-card" data-aos="zoom-in">
+                <a href="https://sange.ge" target="_blank" class="friend-card" style="--hue: #ffb27a" data-aos="fade-up">
                     <div class="friend-avatar">
                         <img src="/images/friends/Sangege.webp" alt="SanGeGe" loading="lazy" decoding="async">
                     </div>
@@ -454,7 +465,7 @@
                         <span class="friend-name-zh">三哥</span>
                     </div>
                 </a>
-                <a href="https://leinuoawa.xyz/" target="_blank" class="friend-card" data-aos="zoom-in">
+                <a href="https://leinuoawa.xyz/" target="_blank" class="friend-card" style="--hue: #a9c4ff" data-aos="fade-up">
                     <div class="friend-avatar">
                         <img src="/images/friends/LeiNuo.webp" alt="LeiNuo" loading="lazy" decoding="async">
                     </div>
@@ -463,7 +474,7 @@
                         <span class="friend-name-zh">雷諾</span>
                     </div>
                 </a>
-                <a href="https://pg72.tw/" target="_blank" class="friend-card" data-aos="zoom-in">
+                <a href="https://pg72.tw/" target="_blank" class="friend-card" style="--hue: #6fb0ff" data-aos="fade-up">
                     <div class="friend-avatar">
                         <img src="/images/friends/PG72.webp" alt="PG72" loading="lazy" decoding="async">
                     </div>
@@ -472,7 +483,7 @@
                         <span class="friend-name-zh">PG</span>
                     </div>
                 </a>
-                <a href="https://links.longtai.org/" target="_blank" class="friend-card" data-aos="zoom-in">
+                <a href="https://links.longtai.org/" target="_blank" class="friend-card" style="--hue: #76dca4" data-aos="fade-up">
                     <div class="friend-avatar">
                         <img src="/images/friends/Jiang.webp" alt="Jiang" loading="lazy" decoding="async">
                     </div>
@@ -481,17 +492,17 @@
                         <span class="friend-name-zh">江</span>
                     </div>
                 </a>
-                <a href="https://github-io-sigma-ten.vercel.app/" target="_blank" class="friend-card" data-aos="zoom-in">
+                <a href="https://github-io-sigma-ten.vercel.app/" target="_blank" class="friend-card" style="--hue: #ff8096" data-aos="fade-up">
                     <div class="friend-avatar">
-                        <img src="https://github-io-sigma-ten.vercel.app/assets/brand/avatar.webp" alt="Jiang" loading="lazy" decoding="async">
+                        <img src="/images/friends/YaseOrigin.jpg" alt="Yase Origin" loading="lazy" decoding="async">
                     </div>
                     <div class="friend-info">
-                        <span class="friend-id">原阿</span>
-                        <span class="friend-name-zh">Yase Origin</span>
+                        <span class="friend-id">Yase Origin</span>
+                        <span class="friend-name-zh">原阿</span>
                     </div>
                 </a>
                 
-                <a href="https://natsukawataoyuan.com/" target="_blank" class="friend-card" data-aos="zoom-in">
+                <a href="https://natsukawataoyuan.com/" target="_blank" class="friend-card" style="--hue: #ff9fc4" data-aos="fade-up">
                     <div class="friend-avatar">
                         <img src="/images/friends/Natsukawa.webp" alt="Natsukawa" loading="lazy" decoding="async">
                     </div>
@@ -500,7 +511,7 @@
                         <span class="friend-name-zh">夏川</span>
                     </div>
                 </a>
-                <a href="https://www.gdtw.qzz.io/" target="_blank" class="friend-card" data-aos="zoom-in">
+                <a href="https://www.gdtw.qzz.io/" target="_blank" class="friend-card" style="--hue: #ffc061" data-aos="fade-up">
                     <div class="friend-avatar">
                         <img src="/images/friends/DuckDuckTW.webp" alt="DuckDuckTW" loading="lazy" decoding="async">
                     </div>
@@ -509,7 +520,7 @@
                         <span class="friend-name-zh">烤鴨</span>
                     </div>
                 </a>
-                <a href="https://asteroid.tw/" target="_blank" class="friend-card" data-aos="zoom-in">
+                <a href="https://asteroid.tw/" target="_blank" class="friend-card" style="--hue: #78dcf0" data-aos="fade-up">
                     <div class="friend-avatar">
                         <img src="/images/friends/Asteroid.webp" alt="Asteroid" loading="lazy" decoding="async">
                     </div>
@@ -519,7 +530,7 @@
                     </div>
                 </a>
             
-                <a href="https://tofu1201.tw/" target="_blank" class="friend-card" data-aos="zoom-in">
+                <a href="https://tofu1201.tw/" target="_blank" class="friend-card" style="--hue: #ff8f78" data-aos="fade-up">
                     <div class="friend-avatar">
                         <img src="/images/friends/Tofu1201.webp" alt="Tofu1201" loading="lazy" decoding="async">
                     </div>
@@ -528,7 +539,7 @@
                         <span class="friend-name-zh">豆腐</span>
                     </div>
                 </a>
-                <a href="https://mj-chang.com/" target="_blank" class="friend-card" data-aos="zoom-in">
+                <a href="https://mj-chang.com/" target="_blank" class="friend-card" style="--hue: #b9a8ff" data-aos="fade-up">
                     <div class="friend-avatar">
                         <img src="/images/friends/Kindle.webp" alt="Kindle" loading="lazy" decoding="async">
                     </div>
@@ -537,7 +548,7 @@
                         <span class="friend-name-zh">人</span>
                     </div>
                 </a>
-                <a href="https://87x.uk/" target="_blank" class="friend-card" data-aos="zoom-in">
+                <a href="https://87x.uk/" target="_blank" class="friend-card" style="--hue: #e3de6a" data-aos="fade-up">
                     <div class="friend-avatar">
                         <img src="/images/friends/October.webp" alt="October" loading="lazy" decoding="async">
                     </div>
@@ -554,7 +565,7 @@
 
     <footer id="contact" class="footer">
         <div class="container">
-            <h2 class="section-title" data-aos="fade-up"><span class="section-note" aria-hidden="true">Let's connect</span>聯絡我</h2>
+            <h2 class="title-close" data-aos="fade-up"><span class="title-note" aria-hidden="true">Let's connect</span><span class="title-line">聯絡我</span></h2>
             <div class="social-links" data-aos="fade-up" data-aos-delay="200">
                 <a href="https://discord.com/users/835299786927898634" target="_blank" class="social-btn"
                     title="Discord">
@@ -576,7 +587,10 @@
                     <%- include('partials/icon', { name: 'phone' }) %>
                 </a>
             </div>
-            <div class="footer-domains" data-aos="fade-up" data-aos-delay="400">
+            <div class="footer-more" data-aos="fade-up" data-aos-delay="300">
+                <a href="/discover" class="btn btn-secondary">深入了解 <%- include('partials/icon', { name: 'arrow-up-right' }) %></a>
+            </div>
+            <div class="footer-domains">
                 <a href="https://wuzuantw.com" class="footer-domain-item">wuzuantw.com</a>
                 <span class="separator">/</span>
                 <a href="https://鑽.tw" class="footer-domain-item">鑽.tw</a>
@@ -595,6 +609,8 @@
 
     <script defer src="/js/reveal.js"></script>
     <script defer src="/js/update-time.js"></script>
+    <script type="module" src="/js/film.mjs" onerror="document.documentElement.classList.remove('is-opening')"></script>
+    <script type="module" src="/js/works.mjs"></script>
     <script type="module" src="/js/birthday.mjs"></script>
     <script defer src="/js/main.js"></script>
 </body>
