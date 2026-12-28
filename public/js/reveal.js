@@ -6,12 +6,12 @@ document.addEventListener('DOMContentLoaded', () => {
 
     document.documentElement.classList.add('reveal-enabled');
     const observer = new IntersectionObserver((entries) => {
-        entries.forEach(({ target, isIntersecting }) => {
-            if (!isIntersecting) return;
+        entries.forEach(({ target, isIntersecting, boundingClientRect }) => {
+            if (!isIntersecting && boundingClientRect.top > 0) return;
             target.classList.add('is-revealed');
             observer.unobserve(target);
         });
-    }, { rootMargin: '0px 0px -100px 0px' });
+    }, { rootMargin: '0px 0px -20px 0px' });
 
     elements.forEach(element => {
         const delay = Math.min(500, Number(element.dataset.aosDelay) || 0);
