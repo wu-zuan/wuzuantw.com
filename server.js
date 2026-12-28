@@ -44,6 +44,15 @@ const page = (view, getData = () => ({})) => async (req, res, next) => {
     }
 };
 
+app.get('/weather.json', async (req, res) => {
+    try {
+        const { taoyuanWeather } = await import('./lib/weather.mjs');
+        res.set('Cache-Control', 'public, max-age=300, stale-while-revalidate=1800').json(await taoyuanWeather());
+    } catch (error) {
+        console.error(error.message);
+        res.sendStatus(502);
+    }
+});
 app.get('/', page('index'));
 app.get('/discover', page('discover', loadDiscoverData));
 app.get('/project/pterodactyl-bot', page('project-pterodactyl'));
